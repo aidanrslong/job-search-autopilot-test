@@ -64,6 +64,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 .up{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;border:1.5px dashed var(--g);border-radius:8px;padding:10px 14px;cursor:pointer;width:fit-content}.up input{position:absolute;width:1px;height:1px;opacity:0}.up:focus-within{outline:3px solid var(--g);outline-offset:2px}
 #cvmsg:empty{display:none}
 .opts button{min-height:36px;padding:0 12px;font:500 14px Inter,sans-serif;border-radius:99px;background:var(--field);color:var(--ink);border:1.5px solid var(--line)}
+.opts button.more{border-style:dashed;color:var(--g)}
 .opts button[aria-pressed=true]{border-color:var(--g);background:light-dark(#d4f5e4,#123222)}
 .chips label{display:inline-flex;align-items:center;gap:6px;font-weight:500;border:1.5px solid var(--line);background:var(--field);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer}
 .chips input{width:auto;min-height:0;accent-color:var(--g)}
@@ -92,7 +93,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 </div>
 <label>Your email <small>The agent reads it to log applications and replies.</small><select id="mail"><option value="Gmail">Gmail</option><option value="Outlook (Microsoft 365 connector)">Outlook</option></select></label>
 <div class="q"><label for="loc">Locations <small>In order of preference. Tap an option or type your own.</small></label><input id="loc" placeholder="Austin, TX; Remote (US)"><div class="opts" data-for="loc"></div></div>
-<div class="q"><label for="sites">Sites to search <small>Tap to add or remove, or type your own (e.g. a niche job board).</small></label><input id="sites" value="LinkedIn; Indeed; ZipRecruiter; Company career pages"><div class="opts" data-for="sites"></div></div>
+<div class="q"><label for="sites">Sites to search <small>Tap to add or remove, or type your own (e.g. a niche job board).</small></label><input id="sites" value="LinkedIn; Indeed; ZipRecruiter; Company career pages"><div class="opts" data-for="sites"></div><p id="sitetip" class="sub" aria-live="polite" style="font-size:14px;min-height:1.5em;margin:0">Hover or tap and hold a site to see what it's for.</p></div>
 <div class="q"><label for="skip">Titles to skip <small>Tap an option or type your own.</small></label><input id="skip" placeholder="Intern; Director"><div class="opts" data-for="skip"></div></div>
 <div class="q"><label for="pay">Minimum pay <small>Tap an amount or type a number.</small></label><div class="row"><span class="pre">$</span><input id="pay" type="number" inputmode="numeric" min="0" step="1000" placeholder="110000"><select id="payu" aria-label="Pay period"><option value="year">per year</option><option value="hour">per hour</option></select></div><div class="opts" data-for="pay"></div></div>
 <div class="two">
@@ -277,24 +278,32 @@ const val=id=>{
   if(id==="pay"){const n=+$("pay").value;return n>0?`$${n.toLocaleString("en-US")} per ${$("payu").value}`:""}
   return $(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
 };
-const OPTS={loc:{add:1,v:["Remote (US)","Hybrid","Open to relocation"]},skip:{add:1,v:["Intern","Junior","Director","VP","Contract"]},sites:{add:1,v:["LinkedIn","Indeed","ZipRecruiter","Glassdoor","Company career pages","Google Jobs","Dice","Built In","Wellfound","We Work Remotely","USAJobs","Handshake"]},leads:{v:[5,10,15,20,"Unlimited"]},days:{v:[5,7,10,14]},pay:{v:()=>$("payu").value==="hour"?[30,45,60,75,90]:[60000,80000,100000,120000,150000]}};
+const SITE_INFO=[["LinkedIn", "The biggest professional network; most office and tech jobs are posted here. Some details need you to be signed in."], ["Indeed", "The largest general job board, with every kind of job from hourly to executive."], ["ZipRecruiter", "A large general job board that collects postings from many sites."], ["Glassdoor", "Job listings plus company reviews and salary reports."], ["Company career pages", "The careers pages of companies that hire for your tracks. Often the freshest postings."], ["Google Jobs", "Google's job search, which pulls listings from across the web."], ["Monster", "A long-running general job board."], ["CareerBuilder", "A general job board, strong for sales, healthcare and hourly roles."], ["SimplyHired", "A general job board that gathers listings from many sources."], ["Dice", "Tech jobs: software, IT, data and cybersecurity."], ["Built In", "Tech and startup jobs, organized by city."], ["Wellfound", "Startup jobs, often with salary and equity listed (formerly AngelList Talent)."], ["Work at a Startup", "Jobs at Y Combinator-backed startups."], ["We Work Remotely", "Remote-only jobs, mostly tech, design and marketing."], ["FlexJobs", "Hand-checked remote and flexible jobs. Paid membership, so the agent may not be able to see full listings."], ["USAJobs", "The official site for U.S. federal government jobs."], ["GovernmentJobs.com", "State, county and city government jobs."], ["Handshake", "Jobs and internships for students and recent grads. You need a school account to see most listings."], ["Idealist", "Nonprofit and mission-driven jobs."], ["HigherEdJobs", "Jobs at colleges and universities, teaching and staff."], ["SchoolSpring", "K-12 teaching and school staff jobs."], ["Vivian Health", "Nursing and other healthcare jobs, including travel nursing."], ["Health eCareers", "Healthcare jobs for doctors, nurses and allied health staff."], ["Snagajob", "Hourly and shift jobs in retail, restaurants and warehouses."], ["Poached", "Restaurant and bar jobs, front and back of house."], ["Hcareers", "Hotel and hospitality jobs."], ["ClearanceJobs", "Defense and government jobs that need a security clearance."], ["eFinancialCareers", "Finance, banking and accounting jobs."], ["Dribbble", "Design jobs for graphic, product and UX designers."]];
+let moreSites=false;
+const OPTS={loc:{add:1,v:["Remote (US)","Hybrid","Open to relocation"]},skip:{add:1,v:["Intern","Junior","Director","VP","Contract"]},sites:{add:1,v:SITE_INFO.map(x=>x[0])},leads:{v:[5,10,15,20,"Unlimited"]},days:{v:[5,7,10,14]},pay:{v:()=>$("payu").value==="hour"?[30,45,60,75,90]:[60000,80000,100000,120000,150000]}};
 const items=id=>$(id).value.split(";").map(x=>x.trim()).filter(Boolean);
 function drawOpts(){
   for(const box of document.querySelectorAll(".opts")){
     const id=box.dataset.for,o=OPTS[id],vs=typeof o.v==="function"?o.v():o.v;
     const on=v=>o.add?items(id).some(x=>x.toLowerCase()===String(v).toLowerCase()):String($(id).value)===String(v);
     const lab=v=>id==="pay"?(v>=1000?"$"+v/1000+"k":"$"+v):String(v);
-    const h=vs.map(v=>`<button type="button" data-v="${v}" aria-pressed="${on(v)}">${lab(v)}</button>`).join("");
+    let list=vs;if(id==="sites"&&!moreSites)list=vs.filter((v,i)=>i<10||on(v));
+    const tip=v=>id==="sites"?` title="${esc((SITE_INFO.find(x=>x[0]===v)||[,""])[1])}"`:"";
+    let h=list.map(v=>`<button type="button" data-v="${v}" aria-pressed="${on(v)}"${tip(v)}>${lab(v)}</button>`).join("");
+    if(id==="sites")h+=`<button type="button" class="more" data-more="1">${moreSites?"Fewer sites":`More sites (${vs.length-list.length})`}</button>`;
     if(box.innerHTML!==h)box.innerHTML=h;
   }
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest(".opts button");if(!b)return;
+  if(b.dataset.more){moreSites=!moreSites;drawOpts();return}
   const id=b.parentElement.dataset.for,o=OPTS[id],v=b.dataset.v,el=$(id);
   if(o.add){const it=items(id),i=it.findIndex(x=>x.toLowerCase()===v.toLowerCase());if(i>=0)it.splice(i,1);else it.push(v);el.value=it.join("; ")}
   else el.value=v;
   el.dispatchEvent(new Event("input",{bubbles:true}));
 });
+const showTip=e=>{const b=e.target.closest(".opts[data-for=sites] button[data-v]");if(!b)return;const i=SITE_INFO.find(x=>x[0]===b.dataset.v);if(i)$("sitetip").textContent=`${i[0]}: ${i[1]}`};
+for(const ev of["pointerover","focusin","touchstart"])document.addEventListener(ev,showTip,{passive:true});
 {const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if([...$("tz").options].some(o=>o.value===z))$("tz").value=z;else if(z){$("tz").value="other";$("tzo").value=z}}
 function build(){
   $("tzo").hidden=$("tz").value!=="other";drawOpts();
