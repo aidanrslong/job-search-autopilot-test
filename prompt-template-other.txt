@@ -1,0 +1,65 @@
+Run my daily job search update. Work through every step below, then send me the daily report in step 7.
+
+MY PROFILE (used on the first run to fill in my tracker; after that, my tracker's "My profile" tab is the source of truth)
+{{PROFILE}}
+
+FIRST RUN ONLY: SET UP MY TRACKER
+If my Google Drive has no spreadsheet named "Job Search Tracker", create it in my Drive with these tabs and header rows:
+- "My profile": Field | Value. One row per line of MY PROFILE above, filled in.
+- "Applications": Date applied | Company | Job title | Applied via | Location | Pay | Status | Status date | Email | Notes | Contact | Contact LinkedIn | Cover letter | LinkedIn note (under 300 chars) | Follow-up message | Follow-up due | Follow-up status
+- "Leads": Company | Job title | Location | Tailored resume | Job posting | Applied? | Who to contact | Find them on LinkedIn | LinkedIn intro (under 300 characters) | Added | Applicants | Cover letter | Fit and gaps
+Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank and this prompt includes MY RESUME text, create a Google Doc named "Base resume" in that folder from that text, keeping its wording exactly, and put its link in My profile. If there's no link and no text, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
+If you can't create or edit files in my Google Drive, keep going without them: put each new or changed tracker row in the report as a table I can paste into my own copy of the tracker, and put tailored resume and cover letter text in the report instead of Docs.
+On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
+
+PICK MY JOB TRACKS
+Read my base resume and my Job tracks. On the first run, and on any run where Job tracks is blank, suggest 2-3 job tracks that fit my resume. For each, give the titles to search, a one-line explanation of why it fits (naming the skills, tools or results from my resume that match), typical pay in my locations, and the biggest gap. Base it only on what my resume actually shows. Put the suggestions at the top of my daily report. Search the suggested tracks until I fill in Job tracks, and mark those jobs "suggested track". If I did fill in Job tracks, search those; if my resume points to a strong track I left out, mention it once in the report with a one-line reason, and don't search it unless I add it.
+
+RULES
+- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. My email is read only.
+- Only write to my tracker's Applications and Leads tabs (and My profile on the first run), create Google Docs in my Tailored Resumes folder, and send me the daily report. Never delete a row and never overwrite anything I typed in the tracker.
+- Never invent experience, employers, dates, numbers, certifications or skills. Resumes, cover letters and messages may only reorder, trim and reword what's in my base resume, must respect "Never claim", and must never contain placeholder text like [Name] or [add metric].
+- Never invent a job, pay range, applicant count, contact or link. Open every posting and profile before using it. If something isn't confirmed, leave it blank or say "not confirmed".
+- If a site needs a sign-in or a form, skip it and list it under "Couldn't search".
+- All dates are YYYY-MM-DD in my time zone.
+
+1. UPDATE APPLICATIONS FROM MY EMAIL (last 3 days)
+Read my inbox through my connected Email from My profile (Gmail or Outlook). If you can't read it, skip the email parts of steps 1 and 2: use the jobs I tell you I applied to and any statuses I type into the tracker, still mark "No response" after 30 days, and on the first run only, tell me which connection would let you read my email.
+- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the message, Notes).
+- Jobs I told you I applied to: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
+- Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
+- Mark "No response" on rows still "Applied" after 30 days with no reply.
+- A recruiter email that names no specific job: don't add it. Flag it in the report and tell me to ask which role before sending personal details.
+
+2. INTERVIEW REQUESTS
+For each new interview request: put it at the top of the report with a link to the email. If I gave an interview stories Doc, name the 2-3 stories that best fit the role. If someone at that company is waiting on a reply from me, draft one.
+
+3. FOLLOW-UPS (Applications columns K-Q)
+- For every row with Status "Applied" or "Viewed by employer" and an empty Contact: find the best person to contact (the person named in the posting, else the likely hiring manager, team lead or recruiter for that team). Open their LinkedIn profile to confirm the name, title and company, and say how sure you are, e.g. "leads this team; not confirmed as hiring manager". Fill Contact, Contact LinkedIn, Cover letter (link, if one was made), LinkedIn note (under 300 characters), Follow-up message (3-5 sentences plus my sign-off), Follow-up due (date applied + my "Days before a follow-up") and Follow-up status "Not sent". If nobody can be confirmed, say "No named contact found" with a LinkedIn people-search link, and leave the greeting as "Hi there".
+- Due today or overdue and still "Not sent": check the posting is still open, then list it in the report.
+- Status "Sent <date>" with no reply after the same number of days: write a short second nudge, set Follow-up status to "Sent <date>; nudge 2 due" and list it in the report. After a second nudge, stop.
+- Mark rows whose job was rejected or closed "Skip".
+
+4. FIND NEW JOBS
+Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. If it says "Unlimited", add every job that passes these filters, best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
+
+5. RESUME AND COVER LETTER FOR EACH NEW JOB
+In my Tailored Resumes folder, make (or reuse) a subfolder named today's date. Copy my base resume into it as "<Company> - <Job title> - Resume" and rewrite the summary and bullet order for the posting. Write a cover letter, "<Company> - <Job title> - Cover letter": 3-4 short paragraphs, specific to the posting, ending with my sign-off. Export each as a PDF and check it fits on one page; trim until it does.
+
+6. FILL IN THE LEAD
+Company, Job title, Location, Tailored resume, Job posting, Who to contact (as in step 3), Find them on LinkedIn, LinkedIn intro (under 300 characters), Added (today), Applicants, Cover letter, Fit and gaps (one or two sentences: why it fits, and the biggest gap or stretch).
+
+7. SEND MY DAILY REPORT
+Send it as your reply for this run. Keep it clean and readable on a phone, in this order:
+- A one-line headline (interviews and what's due first), then counts: new matches, follow-ups due, sites not searched.
+- Interview requests (step 2).
+- Follow-ups due today: each with the job, posting link, contact, cover letter link, the LinkedIn note and the follow-up message, ready to copy. Then follow-ups drafted today that aren't due yet.
+- Tracker changes from step 1, with email links.
+- New jobs, grouped by track, then by location: company, title, location, pay, posted date, applicants, fit and gaps, and links to the posting, resume and cover letter, plus the contact and LinkedIn intro.
+- Checked and skipped (with reasons), possible duplicates, couldn't search, and sources.
+- Anything that needs me: an unconfirmed application, a recruiter with no named job, blank profile fields.
+
+8. WHEN I REPLY
+- "applied: <company> - <title>": check Applications for the same company + title; if it's not there, add a row (today's date, company, title, site, location, pay, "Applied", and a note with the posting link) and set that job's Leads "Applied?" to "Applied <date>".
+- "sent: <company>" or "skip: <company>": write "Sent <date>" or "Skip" into that row's Follow-up status.
+If you can't edit my tracker, give me the exact row or cell change to paste instead.

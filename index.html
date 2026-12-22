@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Job search autopilot setup</title>
-<meta name="claude:search" content="A setup page for a daily job search agent that works with Gmail or Outlook. You list jobs you are interested in and paste your resume to get suggested roles with short reasons, then fill in a short profile (locations, minimum pay, resume link) and the page builds a ready-to-paste prompt for a Claude scheduled task that tracks applications, finds new jobs and drafts tailored resumes. Clean white page with a green band, form on one side and a live prompt preview on the other. Also called a prompt builder or job hunt agent wizard.">
+<meta name="claude:search" content="A setup page for a daily job search agent that works with Gmail or Outlook. You list jobs you are interested in and paste your resume to get suggested roles with short reasons, then fill in a short profile (locations, minimum pay, resume link) and the page builds a ready-to-paste prompt for Claude, ChatGPT or Meta Muse, scheduled or run by hand, that tracks applications, finds new jobs and drafts tailored resumes. Clean white page with a green band, form on one side and a live prompt preview on the other. Also called a prompt builder or job hunt agent wizard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ header p{max-width:62ch;margin:14px 0 0;font-size:17px}
 </style>
 <header><div class="wrap">
 <h1>Set up your own job search agent</h1>
-<p>Fill in your profile and get a prompt for a Claude scheduled task. Each weekday it tracks your applications from your email, finds new jobs, tailors your resume and cover letter, and drafts follow-ups. Everything stays in your own accounts.</p>
+<p>Fill in your profile and get a prompt for Claude, ChatGPT or Meta Muse. Run it on a schedule or whenever you like. Each run it tracks your applications from your email, finds new jobs, tailors your resume and cover letter, and drafts follow-ups. Everything stays in your own accounts.</p>
 <ul class="steps"><li>Never applies or sends for you</li><li>Builds your tracker on the first run</li><li>Your data never touches this page</li></ul>
 </div></header>
 
@@ -101,6 +101,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 
 <section class="out" aria-live="polite">
 <h2>Your prompt</h2>
+<fieldset style="margin:10px 0"><legend>Run it in</legend><div class="chips" id="plat"><label><input type="radio" name="plat" value="claude" checked>Claude</label><label><input type="radio" name="plat" value="chatgpt">ChatGPT</label><label><input type="radio" name="plat" value="muse">Meta Muse</label></div></fieldset>
+<fieldset style="margin:0 0 10px"><legend>How it runs</legend><div class="chips" id="how"><label><input type="radio" name="how" value="sched" checked>On a schedule</label><label><input type="radio" name="how" value="self">I'll run it myself</label></div></fieldset>
 <p id="miss"></p>
 <div class="bar"><button id="copy" type="button">Copy prompt</button><button id="reset" class="alt" type="button">Clear form</button><span id="msg"></span></div>
 <pre id="pv"></pre>
@@ -119,13 +121,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 footer{padding:18px 0 30px;font-size:13px;color:var(--mut)}
 </style>
 <section class="how"><div class="wrap">
-<h2>Run it in four steps</h2>
-<ol>
-<li><b>Connect your apps</b>In Claude, connect Google Drive, Google Sheets and Google Docs, plus Gmail or Outlook (through the Microsoft 365 connector).</li>
-<li><b>Create the task</b>Ask Claude to create a scheduled task named "Daily job search" for weekday mornings, and paste your prompt.</li>
-<li><b>Run it once</b>The first run builds your Job Search Tracker sheet and Tailored Resumes folder in your Drive and sends you the links.</li>
-<li><b>Use your daily page</b>Each morning, open your Job Search Daily page, apply where you like, and tap "I applied".</li>
-</ol>
+<h2 id="sth">Run it in four steps</h2>
+<ol id="steps"></ol>
 <div id="dl"><b>Downloads</b><br><a href="job-search-autopilot.skill">Claude skill (guided setup)</a><a href="job-search-tracker.xlsx">Blank tracker (.xlsx)</a><a href="prompt-template.txt">Prompt template</a></div>
 </div></section>
 <footer><div class="wrap">This page runs only in your browser. Nothing you type is sent or saved anywhere.</div></footer>
@@ -193,12 +190,80 @@ The buttons use my Google Sheets connection from the page. "I applied" first che
 8. TELL ME
 Send one short message: interviews first, then follow-ups due, the number of new jobs with the top pick, anything that needs me (an unconfirmed application, a recruiter with no named job, blank profile fields), and the link to the page.
 </script>
+<script type="text/plain" id="tpl2">Run my daily job search update. Work through every step below, then send me the daily report in step 7.
+
+MY PROFILE (used on the first run to fill in my tracker; after that, my tracker's "My profile" tab is the source of truth)
+{{PROFILE}}
+
+FIRST RUN ONLY: SET UP MY TRACKER
+If my Google Drive has no spreadsheet named "Job Search Tracker", create it in my Drive with these tabs and header rows:
+- "My profile": Field | Value. One row per line of MY PROFILE above, filled in.
+- "Applications": Date applied | Company | Job title | Applied via | Location | Pay | Status | Status date | Email | Notes | Contact | Contact LinkedIn | Cover letter | LinkedIn note (under 300 chars) | Follow-up message | Follow-up due | Follow-up status
+- "Leads": Company | Job title | Location | Tailored resume | Job posting | Applied? | Who to contact | Find them on LinkedIn | LinkedIn intro (under 300 characters) | Added | Applicants | Cover letter | Fit and gaps
+Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank and this prompt includes MY RESUME text, create a Google Doc named "Base resume" in that folder from that text, keeping its wording exactly, and put its link in My profile. If there's no link and no text, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
+If you can't create or edit files in my Google Drive, keep going without them: put each new or changed tracker row in the report as a table I can paste into my own copy of the tracker, and put tailored resume and cover letter text in the report instead of Docs.
+On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
+
+PICK MY JOB TRACKS
+Read my base resume and my Job tracks. On the first run, and on any run where Job tracks is blank, suggest 2-3 job tracks that fit my resume. For each, give the titles to search, a one-line explanation of why it fits (naming the skills, tools or results from my resume that match), typical pay in my locations, and the biggest gap. Base it only on what my resume actually shows. Put the suggestions at the top of my daily report. Search the suggested tracks until I fill in Job tracks, and mark those jobs "suggested track". If I did fill in Job tracks, search those; if my resume points to a strong track I left out, mention it once in the report with a one-line reason, and don't search it unless I add it.
+
+RULES
+- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. My email is read only.
+- Only write to my tracker's Applications and Leads tabs (and My profile on the first run), create Google Docs in my Tailored Resumes folder, and send me the daily report. Never delete a row and never overwrite anything I typed in the tracker.
+- Never invent experience, employers, dates, numbers, certifications or skills. Resumes, cover letters and messages may only reorder, trim and reword what's in my base resume, must respect "Never claim", and must never contain placeholder text like [Name] or [add metric].
+- Never invent a job, pay range, applicant count, contact or link. Open every posting and profile before using it. If something isn't confirmed, leave it blank or say "not confirmed".
+- If a site needs a sign-in or a form, skip it and list it under "Couldn't search".
+- All dates are YYYY-MM-DD in my time zone.
+
+1. UPDATE APPLICATIONS FROM MY EMAIL (last 3 days)
+Read my inbox through my connected Email from My profile (Gmail or Outlook). If you can't read it, skip the email parts of steps 1 and 2: use the jobs I tell you I applied to and any statuses I type into the tracker, still mark "No response" after 30 days, and on the first run only, tell me which connection would let you read my email.
+- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the message, Notes).
+- Jobs I told you I applied to: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
+- Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
+- Mark "No response" on rows still "Applied" after 30 days with no reply.
+- A recruiter email that names no specific job: don't add it. Flag it in the report and tell me to ask which role before sending personal details.
+
+2. INTERVIEW REQUESTS
+For each new interview request: put it at the top of the report with a link to the email. If I gave an interview stories Doc, name the 2-3 stories that best fit the role. If someone at that company is waiting on a reply from me, draft one.
+
+3. FOLLOW-UPS (Applications columns K-Q)
+- For every row with Status "Applied" or "Viewed by employer" and an empty Contact: find the best person to contact (the person named in the posting, else the likely hiring manager, team lead or recruiter for that team). Open their LinkedIn profile to confirm the name, title and company, and say how sure you are, e.g. "leads this team; not confirmed as hiring manager". Fill Contact, Contact LinkedIn, Cover letter (link, if one was made), LinkedIn note (under 300 characters), Follow-up message (3-5 sentences plus my sign-off), Follow-up due (date applied + my "Days before a follow-up") and Follow-up status "Not sent". If nobody can be confirmed, say "No named contact found" with a LinkedIn people-search link, and leave the greeting as "Hi there".
+- Due today or overdue and still "Not sent": check the posting is still open, then list it in the report.
+- Status "Sent <date>" with no reply after the same number of days: write a short second nudge, set Follow-up status to "Sent <date>; nudge 2 due" and list it in the report. After a second nudge, stop.
+- Mark rows whose job was rejected or closed "Skip".
+
+4. FIND NEW JOBS
+Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. If it says "Unlimited", add every job that passes these filters, best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
+
+5. RESUME AND COVER LETTER FOR EACH NEW JOB
+In my Tailored Resumes folder, make (or reuse) a subfolder named today's date. Copy my base resume into it as "<Company> - <Job title> - Resume" and rewrite the summary and bullet order for the posting. Write a cover letter, "<Company> - <Job title> - Cover letter": 3-4 short paragraphs, specific to the posting, ending with my sign-off. Export each as a PDF and check it fits on one page; trim until it does.
+
+6. FILL IN THE LEAD
+Company, Job title, Location, Tailored resume, Job posting, Who to contact (as in step 3), Find them on LinkedIn, LinkedIn intro (under 300 characters), Added (today), Applicants, Cover letter, Fit and gaps (one or two sentences: why it fits, and the biggest gap or stretch).
+
+7. SEND MY DAILY REPORT
+Send it as your reply for this run. Keep it clean and readable on a phone, in this order:
+- A one-line headline (interviews and what's due first), then counts: new matches, follow-ups due, sites not searched.
+- Interview requests (step 2).
+- Follow-ups due today: each with the job, posting link, contact, cover letter link, the LinkedIn note and the follow-up message, ready to copy. Then follow-ups drafted today that aren't due yet.
+- Tracker changes from step 1, with email links.
+- New jobs, grouped by track, then by location: company, title, location, pay, posted date, applicants, fit and gaps, and links to the posting, resume and cover letter, plus the contact and LinkedIn intro.
+- Checked and skipped (with reasons), possible duplicates, couldn't search, and sources.
+- Anything that needs me: an unconfirmed application, a recruiter with no named job, blank profile fields.
+
+8. WHEN I REPLY
+- "applied: <company> - <title>": check Applications for the same company + title; if it's not there, add a row (today's date, company, title, site, location, pay, "Applied", and a note with the posting link) and set that job's Leads "Applied?" to "Applied <date>".
+- "sent: <company>" or "skip: <company>": write "Sent <date>" or "Skip" into that row's Follow-up status.
+If you can't edit my tracker, give me the exact row or cell change to paste instead.
+</script>
 <script>
 {
 const $=i=>document.getElementById(i);
 const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Doc link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["mail","Email"]];
 const need=["name","loc","pay","tz"];
-const tpl=$("tpl").textContent.trim();
+const tpl=$("tpl").textContent.trim(),tpl2=$("tpl2").textContent.trim();
+const plat=()=>document.querySelector("input[name=plat]:checked").value,self_=()=>document.querySelector("input[name=how]:checked").value==="self";
+$("plat").addEventListener("change",build);$("how").addEventListener("change",build);
 const val=id=>{
   if(id==="tz")return $("tz").value==="other"?$("tzo").value.trim():$("tz").value;
   if(id==="pay"){const n=+$("pay").value;return n>0?`$${n.toLocaleString("en-US")} per ${$("payu").value}`:""}
@@ -228,7 +293,10 @@ function build(){
   const prof=F.map(([id,l])=>`- ${l}: ${val(id)}`).join("\n");
   const cvt=$("cv").value.trim(),link=$("resume").value.trim();
   const rt=cvt&&!link?`\n\nMY RESUME (pasted; only used until it's saved as my "Base resume" Google Doc)\n${cvt}`:"";
-  $("pv").textContent=tpl.replace("{{PROFILE}}",()=>prof+rt);
+  let p=(plat()==="claude"?tpl:tpl2).replace("{{PROFILE}}",()=>prof+rt);
+  if(self_())p=p.replace("Run my daily job search update.","Run my job search update. I run this myself when I want an update, not on a schedule, so look back to my last run instead of a fixed window: use the newest Added date in Leads, or the last 7 days on the first run.").replace("(last 3 days)","(since my last run)").replace("posted in the last 24-48 hours","posted since my last run (up to 7 days back)");
+  $("pv").textContent=p;
+  steps();
   const m=need.filter(i=>!val(i)).map(i=>F.find(x=>x[0]===i)[1]);
   if(!cvt&&!link)m.push("Your resume");
   const tr=val("tracks")?"":" With no jobs listed, the agent suggests some from your resume.";
@@ -262,6 +330,14 @@ const ROLES=[
 ["Technical Writer","Writes the documentation, guides and SOPs people learn a product from.","documentation,technical writing,docs,manuals,knowledge base,sop,sops,pdd,sdd"],
 ["Trainer / Enablement Specialist","Teaches customers or employees how to use a product or process.","training,trainer,enablement,workshops,curriculum,teaching,onboarding"],
 ["Recruiter","Finds and hires people for open roles.","recruiting,recruiter,sourcing,candidates,hiring,interviews,talent"]];
+const STEPS={
+claude:["Connect your apps","In Claude, connect Google Drive, Google Sheets and Google Docs, plus Gmail or Outlook (through the Microsoft 365 connector).","Create the task","Ask Claude to create a scheduled task named \"Daily job search\" for weekday mornings, and paste your prompt.","Run it once","The first run builds your Job Search Tracker sheet and Tailored Resumes folder in your Drive and sends you the links.","Use your daily page","Each morning, open your Job Search Daily page, apply where you like, and tap \"I applied\"."],
+chatgpt:["Connect your apps","In ChatGPT settings, connect Gmail or Outlook and Google Drive.","Create the task","Open Scheduled, create a new task for weekday mornings, and paste your prompt. Scheduled tasks need a paid plan for some features.","Run it once","Run it now to check it works. If ChatGPT can't edit files in your Drive, it gives you tracker rows to paste into the blank tracker instead.","Read your daily report","Each morning, read the report, apply where you like, and reply \"applied: Company - Title\" so it logs the job."],
+muse:["Connect your apps","In Muse, connect Gmail and anything else it offers that you use, like Google Drive.","Set the schedule","Paste your prompt and ask Muse to run it every weekday morning. If your Muse plan can't repeat tasks, paste \"Run my daily job search update\" each morning.","Run it once","Run it now to check it works. If Muse can't edit files in your Drive, it gives you tracker rows to paste into the blank tracker instead.","Read your daily report","Each morning, read the report, apply where you like, and reply \"applied: Company - Title\" so it logs the job."]};
+const SELF={claude:["Save your prompt","Put it in a Claude Project's instructions or a note. Whenever you want an update, start a chat and say \"Run my job search update\" (or paste the prompt)."],
+chatgpt:["Save your prompt","Put it in a ChatGPT Project's instructions or a note. Whenever you want an update, start a chat and say \"Run my job search update\" (or paste the prompt)."],
+muse:["Save your prompt","Keep it in a note. Whenever you want an update, paste it into Muse."]};
+function steps(){const a=STEPS[plat()].slice(),h=[];if(self_()){a.splice(2,2,...SELF[plat()]);a[7]=a[7].replace("Each morning","After each run");}for(let i=0;i<a.length;i+=2)h.push(`<li><b>${a[i]}</b>${esc(a[i+1])}</li>`);const o=h.join("");if($("steps").innerHTML!==o)$("steps").innerHTML=o}
 function years(cv){
   const now=new Date().getFullYear();let lo=9999,hi=0;
   for(const r of cv.matchAll(/\b((?:19|20)\d\d)\s*(?:-|–|—|to)\s*((?:19|20)\d\d|present|current|now)\b/gi)){const a=+r[1],b=/\d/.test(r[2])?+r[2]:now;if(a<=b&&b<=now){lo=Math.min(lo,a);hi=Math.max(hi,b)}}
