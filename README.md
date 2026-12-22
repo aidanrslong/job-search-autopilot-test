@@ -6,7 +6,7 @@ Set up your own daily job search agent in Claude. Each weekday it updates your a
 Open the setup page: https://aidanrslong.github.io/job-search-autopilot-test/
 
 ## Files
-- `index.html`: the setup page. List jobs you want, paste your resume, answer seven questions, fill in your profile and copy your prompt. It runs only in your browser.
+- `index.html`: the setup page. List jobs you want, paste your resume once, answer seven questions, fill in your profile and copy your prompt. It runs only in your browser.
 - `job-search-autopilot.skill`: guided setup inside Claude. Add it as a skill, then say "set up my job search".
 - `prompt-template.txt`: the daily task prompt, with `{{PROFILE}}` where your profile goes.
 - `job-search-tracker.xlsx`: a blank tracker, if you'd rather start from a file. The agent creates one for you on its first run otherwise.

@@ -8,7 +8,7 @@ If my Google Drive has no spreadsheet named "Job Search Tracker", create it in m
 - "My profile": Field | Value. One row per line of MY PROFILE above, filled in.
 - "Applications": Date applied | Company | Job title | Applied via | Location | Pay | Status | Status date | Email | Notes | Contact | Contact LinkedIn | Cover letter | LinkedIn note (under 300 chars) | Follow-up message | Follow-up due | Follow-up status
 - "Leads": Company | Job title | Location | Tailored resume | Job posting | Applied? | Who to contact | Find them on LinkedIn | LinkedIn intro (under 300 characters) | Added | Applicants | Cover letter | Fit and gaps
-Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
+Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank and this prompt includes MY RESUME text, create a Google Doc named "Base resume" in that folder from that text, keeping its wording exactly, and put its link in My profile. If there's no link and no text, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
 On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
 
 PICK MY JOB TRACKS

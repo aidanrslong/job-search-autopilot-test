@@ -72,8 +72,9 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <h2 style="font-size:28px">What should you look for?</h2>
 <p class="sub">Add the jobs you already have in mind, then paste your resume and answer a few questions to get more ideas. It all happens in this page; nothing is uploaded.</p>
 <label>Jobs you're interested in <small>One per line, best first. Leave blank if you're not sure.</small><textarea id="tracks" placeholder="Automation Engineer&#10;Solutions Engineer"></textarea></label>
-<label>Your resume <small>Paste the text, or pick a .txt file.</small><textarea id="cv" rows="6" placeholder="Paste your resume here"></textarea></label>
+<label>Your resume <small>Paste the text, or pick a .txt file. The agent tailors this for each job.</small><textarea id="cv" rows="6" placeholder="Paste your resume here"></textarea></label>
 <input id="cvfile" type="file" accept=".txt,text/plain" aria-label="Resume text file">
+<label>Already have it as a Google Doc? <small>Optional. Paste the link and the agent uses that copy. If you leave it blank, the agent saves the text above as a Google Doc for you.</small><input id="resume" type="url" placeholder="https://docs.google.com/document/d/…"></label>
 <fieldset><legend>1. What do you want more of? <small>Pick any.</small></legend><div class="chips" id="more"></div></fieldset>
 <label>2. Your best and worst job or project, and why?<textarea id="bw" rows="3" placeholder="Best: building the claims bot, because I owned it end to end. Worst: weekly status reports."></textarea></label>
 <label>3. What part of your work would you happily never do again?<input id="nope" placeholder="Cold calling; on-call nights"></label>
@@ -97,7 +98,6 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <label>Minimum pay<input id="pay" placeholder="$110,000"></label>
 <label>New leads per day<input id="leads" type="number" min="1" max="25" value="10"></label>
 </div>
-<label>Base resume <small>Link to your resume as a Google Doc. You can add it later.</small><input id="resume" type="url" placeholder="https://docs.google.com/document/d/…"></label>
 <label>Never claim <small>Skills or titles the agent must never say you have.</small><input id="never" placeholder="Java; people management"></label>
 <div class="two">
 <label>Interview stories doc <small>Optional</small><input id="stories" type="url" placeholder="https://docs.google.com/…"></label>
@@ -146,7 +146,7 @@ If my Google Drive has no spreadsheet named "Job Search Tracker", create it in m
 - "My profile": Field | Value. One row per line of MY PROFILE above, filled in.
 - "Applications": Date applied | Company | Job title | Applied via | Location | Pay | Status | Status date | Email | Notes | Contact | Contact LinkedIn | Cover letter | LinkedIn note (under 300 chars) | Follow-up message | Follow-up due | Follow-up status
 - "Leads": Company | Job title | Location | Tailored resume | Job posting | Applied? | Who to contact | Find them on LinkedIn | LinkedIn intro (under 300 characters) | Added | Applicants | Cover letter | Fit and gaps
-Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
+Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank and this prompt includes MY RESUME text, create a Google Doc named "Base resume" in that folder from that text, keeping its wording exactly, and put its link in My profile. If there's no link and no text, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
 On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
 
 PICK MY JOB TRACKS
@@ -202,13 +202,16 @@ Send one short message: interviews first, then follow-ups due, the number of new
 {
 const $=i=>document.getElementById(i);
 const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Doc link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["want","What I want"],["bw","Best and worst job or project"],["nope","Never want to do again"]];
-const need=["name","loc","pay","tz","resume"];
+const need=["name","loc","pay","tz"];
 const tpl=$("tpl").textContent.trim();
 const val=id=>id==="want"?want():$(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
 function build(){
   const prof=F.map(([id,l])=>`- ${l}: ${val(id)}`).join("\n");
-  $("pv").textContent=tpl.replace("{{PROFILE}}",prof);
+  const cvt=$("cv").value.trim(),link=$("resume").value.trim();
+  const rt=cvt&&!link?`\n\nMY RESUME (pasted; only used until it's saved as my "Base resume" Google Doc)\n${cvt}`:"";
+  $("pv").textContent=tpl.replace("{{PROFILE}}",()=>prof+rt);
   const m=need.filter(i=>!val(i)).map(i=>F.find(x=>x[0]===i)[1]);
+  if(!cvt&&!link)m.push("Your resume");
   const tr=val("tracks")?"":" With no jobs listed, the agent suggests some from your resume and answers.";
   $("miss").textContent=(m.length?`Still to fill in: ${m.join(", ")}. Blanks are fine.`:"Profile complete. Copy it and paste it into a new scheduled task.")+tr;
 }
