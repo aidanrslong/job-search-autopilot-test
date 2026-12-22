@@ -107,6 +107,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <h2>Your prompt</h2>
 <fieldset style="margin:10px 0"><legend>Run it in</legend><div class="chips" id="plat"><label><input type="radio" name="plat" value="claude" checked>Claude</label><label><input type="radio" name="plat" value="chatgpt">ChatGPT</label><label><input type="radio" name="plat" value="muse">Meta Muse</label></div></fieldset>
 <fieldset style="margin:0 0 10px"><legend>How it runs</legend><div class="chips" id="how"><label><input type="radio" name="how" value="sched" checked>On a schedule</label><label><input type="radio" name="how" value="self">I'll run it myself</label></div></fieldset>
+<div id="when"><b>When it runs</b><div class="chips" id="days"><label><input type="checkbox" name="day" value="Mon" checked>Mon</label><label><input type="checkbox" name="day" value="Tue" checked>Tue</label><label><input type="checkbox" name="day" value="Wed" checked>Wed</label><label><input type="checkbox" name="day" value="Thu" checked>Thu</label><label><input type="checkbox" name="day" value="Fri" checked>Fri</label><label><input type="checkbox" name="day" value="Sat">Sat</label><label><input type="checkbox" name="day" value="Sun">Sun</label></div><div id="where"><b>Where it runs</b><div class="chips"><label><input type="radio" name="where" value="cloud" checked>In the cloud (computer can be off)</label><label><input type="radio" name="where" value="pc">On my computer (must be on)</label></div><p class="sub" style="font-size:14px;margin:4px 0 0">On your computer, it can use job sites you're already signed in to in your browser, like LinkedIn.</p></div>
+<div class="row"><label for="at">Time</label><input id="at" type="time" value="09:40"><span id="atz" class="sub" style="font-size:14px"></span></div></div>
 <p id="miss"></p>
 <div class="bar"><button id="copy" type="button">Copy prompt</button><button id="reset" class="alt" type="button">Clear form</button><span id="msg"></span></div>
 <pre id="pv"></pre>
@@ -119,6 +121,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 .how ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:0;margin:20px 0 0;list-style:none;counter-reset:s}
 .how li{counter-increment:s;border-top:3px solid var(--g);padding-top:12px}
 .how li::before{content:counter(s);display:block;font:700 34px "Space Grotesk",sans-serif;color:var(--g)}
+.how .sub{display:block;list-style:disc;padding-left:20px;margin:8px 0 0}.how .sub li{border:0;padding:0 0 4px;counter-increment:none}.how .sub li::before{content:none}.how code{background:rgba(127,127,127,.25);padding:1px 5px;border-radius:4px}
+#when{display:grid;gap:8px;margin:0 0 10px}#when[hidden],#where[hidden]{display:none}.how .sub b{display:inline;margin:0}#when .row label{font-weight:600}#at{width:150px;flex:none}#where{order:3}#when .row{flex-wrap:wrap}
 .how b{display:block;margin-bottom:4px}
 #dl{margin-top:24px;display:none}
 #dl a{display:inline-block;margin:6px 12px 0 0;color:var(--g);font-weight:600}
@@ -267,7 +271,7 @@ const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to s
 const need=["name","loc","pay","tz"];
 const tpl=$("tpl").textContent.trim(),tpl2=$("tpl2").textContent.trim();
 const plat=()=>document.querySelector("input[name=plat]:checked").value,self_=()=>document.querySelector("input[name=how]:checked").value==="self";
-$("plat").addEventListener("change",build);$("how").addEventListener("change",build);
+$("plat").addEventListener("change",build);$("how").addEventListener("change",build);$("when").addEventListener("change",build);$("when").addEventListener("input",build);
 const val=id=>{
   if(id==="tz")return $("tz").value==="other"?$("tzo").value.trim():$("tz").value;
   if(id==="pay"){const n=+$("pay").value;return n>0?`$${n.toLocaleString("en-US")} per ${$("payu").value}`:""}
@@ -299,6 +303,7 @@ function build(){
   const rt=cvt&&!link?`\n\nMY RESUME (pasted; only used until it's saved as my "Base resume" Google Doc)\n${cvt}`:"";
   let p=(plat()==="claude"?tpl:tpl2).replace("{{PROFILE}}",()=>prof+rt);
   if(self_())p=p.replace("Run my daily job search update.","Run my job search update. I run this myself when I want an update, not on a schedule, so look back to my last run instead of a fixed window: use the newest Added date in Leads, or the last 7 days on the first run.").replace("(last 3 days)","(since my last run)").replace("posted in the last 24-48 hours","posted since my last run (up to 7 days back)");
+  if(pc_())p=p.replace("- If a site needs a sign-in or a form, skip it and list it under \"Couldn't search\".","- You run on my computer: you may use my signed-in browser to read job sites I'm already signed in to (like LinkedIn), but never fill in a form, apply or send anything. If a site needs a new sign-in, skip it and list it under \"Couldn't search\".");
   $("pv").textContent=p;
   steps();
   const m=need.filter(i=>!val(i)).map(i=>F.find(x=>x[0]===i)[1]);
@@ -334,14 +339,48 @@ const ROLES=[
 ["Technical Writer","Writes the documentation, guides and SOPs people learn a product from.","documentation,technical writing,docs,manuals,knowledge base,sop,sops,pdd,sdd"],
 ["Trainer / Enablement Specialist","Teaches customers or employees how to use a product or process.","training,trainer,enablement,workshops,curriculum,teaching,onboarding"],
 ["Recruiter","Finds and hires people for open roles.","recruiting,recruiter,sourcing,candidates,hiring,interviews,talent"]];
-const STEPS={
-claude:["Connect your apps","In Claude, connect Google Drive, Google Sheets and Google Docs, plus Gmail or Outlook (through the Microsoft 365 connector).","Create the task","Ask Claude to create a scheduled task named \"Daily job search\" for weekday mornings, and paste your prompt.","Run it once","The first run builds your Job Search Tracker sheet and Tailored Resumes folder in your Drive and sends you the links.","Use your daily page","Each morning, open your Job Search Daily page, apply where you like, and tap \"I applied\"."],
-chatgpt:["Connect your apps","In ChatGPT settings, connect Gmail or Outlook and Google Drive.","Create the task","Open Scheduled, create a new task for weekday mornings, and paste your prompt. Scheduled tasks need a paid plan for some features.","Run it once","Run it now to check it works. If ChatGPT can't edit files in your Drive, it gives you tracker rows to paste into the blank tracker instead.","Read your daily report","Each morning, read the report, apply where you like, and reply \"applied: Company - Title\" so it logs the job."],
-muse:["Connect your apps","In Muse, connect Gmail and anything else it offers that you use, like Google Drive.","Set the schedule","Paste your prompt and ask Muse to run it every weekday morning. If your Muse plan can't repeat tasks, paste \"Run my daily job search update\" each morning.","Run it once","Run it now to check it works. If Muse can't edit files in your Drive, it gives you tracker rows to paste into the blank tracker instead.","Read your daily report","Each morning, read the report, apply where you like, and reply \"applied: Company - Title\" so it logs the job."]};
-const SELF={claude:["Save your prompt","Put it in a Claude Project's instructions or a note. Whenever you want an update, start a chat and say \"Run my job search update\" (or paste the prompt)."],
-chatgpt:["Save your prompt","Put it in a ChatGPT Project's instructions or a note. Whenever you want an update, start a chat and say \"Run my job search update\" (or paste the prompt)."],
-muse:["Save your prompt","Keep it in a note. Whenever you want an update, paste it into Muse."]};
-function steps(){const a=STEPS[plat()].slice(),h=[];if(self_()){a.splice(2,2,...SELF[plat()]);a[7]=a[7].replace("Each morning","After each run");}for(let i=0;i<a.length;i+=2)h.push(`<li><b>${a[i]}</b>${esc(a[i+1])}</li>`);const o=h.join("");if($("steps").innerHTML!==o)$("steps").innerHTML=o}
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function sched(){
+  const d=[...document.querySelectorAll("input[name=day]:checked")].map(e=>e.value),idx=d.map(x=>DAYS.indexOf(x));
+  let days=d.length===7?"every day":d.length===0?"(pick at least one day)":"";
+  if(!days){const runs=[];let st=idx[0],pr=idx[0];for(const i of idx.slice(1).concat([99])){if(i===pr+1){pr=i;continue}runs.push(pr-st>=2?`${DAYS[st]}–${DAYS[pr]}`:st===pr?DAYS[st]:`${DAYS[st]}, ${DAYS[pr]}`);st=pr=i}days=runs.join(", ")}
+  const [h,m]=($("at").value||"09:40").split(":").map(Number),t=`${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`;
+  const z=$("tz").value==="other"?($("tzo").value.trim()||"your time zone"):$("tz").selectedOptions[0].textContent+" time";
+  return `${days} at ${t} ${z}`;
+}
+const pc_=()=>plat()==="claude"&&!self_()&&document.querySelector("input[name=where]:checked").value==="pc";
+const conn=m=>m.startsWith("Outlook")?"Outlook":"Gmail";
+function STEPS(p,self,s,mail,pc){
+  const ms=mail==="Outlook";
+  const C={
+claude:[
+["Connect your apps",["In Claude, click your initials (bottom left), then <b>Settings</b>, then <b>Connectors</b>.",ms?"Find <b>Microsoft 365</b>, click <b>Connect</b> and sign in with your Outlook account. It may only accept work or school accounts; if it refuses yours, the agent still works using your \"I applied\" taps.":"Find <b>Gmail</b>, click <b>Connect</b>, sign in with the Google account you apply from and allow access.","Find <b>Google Drive</b> and connect the same Google account. If you also see <b>Google Sheets</b> and <b>Google Docs</b>, connect those too. They let the agent keep your tracker and tailored resumes.","Back in a chat, open the <b>+</b> menu, then <b>Connectors</b>, and check they're all switched on."]],
+self?["Save your prompt",["Click <b>Projects</b> in the sidebar and create one called \"Job search\".","Paste your prompt into the project's <b>instructions</b>.","Whenever you want an update, start a chat in that project and say <code>Run my job search update</code>."]]
+:["Schedule it",["Click <b>Scheduled</b> in the left sidebar, then <b>New task</b>, then <b>Set up manually</b>.","Name it \"Daily job search\" and paste your prompt as the instructions.",`Set it to run <b>${esc(s)}</b>.`,"Set the approval mode so scheduled runs can use your connectors without waiting for you (choose <b>Allow for all scheduled runs</b> when Claude asks), then click <b>Schedule</b>.",pc?"Then open the task in the <b>Claude desktop app on your computer</b> and turn on <b>Require this computer</b>. At run time your computer must be on, awake and online with the Claude app open, or that day's run is missed.":"It runs in the cloud, so your computer can be off."]],
+["Run it once",["Open the task and run it now, or say <code>Run my job search update</code> in your project.","The first run builds your Job Search Tracker sheet and Tailored Resumes folder in your Drive and sends you the links."]],
+["Use your daily page",[(self?"After each run":"Each run")+", open your Job Search Daily page, apply where you like and tap <b>I applied</b>.","Tap <b>I sent it</b> or <b>Skip</b> on follow-ups so the tracker stays current."]]],
+chatgpt:[
+["Connect your apps",["In ChatGPT, open <b>Settings</b>, then <b>Plugins</b> (older versions call it <b>Connectors</b> or <b>Apps</b>).",ms?"Select <b>Outlook Email</b>, choose <b>Install plugin</b> or <b>Connect</b>, sign in with your Outlook account and approve the permissions.":"Select <b>Gmail</b>, choose <b>Install plugin</b> or <b>Connect</b>, sign in with the Google account you apply from and approve the permissions.","Do the same for <b>Google Drive</b> so it can keep your tracker and resumes.","If a plugin needs a paid plan or your workspace admin, ChatGPT tells you there."]],
+self?["Save your prompt",["Create a <b>Project</b> called \"Job search\" and paste your prompt into its instructions.","Whenever you want an update, start a chat in that project and say <code>Run my job search update</code>."]]
+:["Schedule it",["Open <b>Scheduled</b> in the ChatGPT sidebar and create a new task.","Paste your prompt as the task.",`Set it to repeat <b>${esc(s)}</b>.`,"Turn on notifications so you know when each report is ready.","Scheduled tasks run in ChatGPT's cloud, so your computer can be off."]],
+["Run it once",["Run it now to check it works.","If ChatGPT can't edit files in your Drive, it gives you tracker rows to paste into the blank tracker (download below) instead."]],
+["Read your daily report",[(self?"After each run":"Each run")+", read the report and apply where you like.","Reply <code>applied: Company - Title</code> to log a job, or <code>sent: Company</code> / <code>skip: Company</code> for follow-ups."]]],
+muse:[
+["Connect your apps",["In Muse, connect <b>Gmail</b> and anything else it offers that you use, like Google Drive."]],
+self?["Save your prompt",["Keep your prompt in a note.","Whenever you want an update, paste it into Muse."]]
+:["Set the schedule",[`Paste your prompt and ask Muse to run it <b>${esc(s)}</b>.`,"If Muse can't repeat tasks on your plan, paste <code>Run my job search update</code> at that time instead."]],
+["Run it once",["Run it now to check it works.","If Muse can't edit files in your Drive, it gives you tracker rows to paste into the blank tracker instead."]],
+["Read your daily report",[(self?"After each run":"Each run")+", read the report and apply where you like.","Reply <code>applied: Company - Title</code> to log a job."]]]};
+  return C[p];
+}
+function steps(){
+  const self=self_();$("when").hidden=self;
+  const st=STEPS(plat(),self,sched(),conn($("mail").value),pc_());$("where").hidden=plat()!=="claude"||self;
+  $("sth").textContent=`Set it up in ${st.length} steps`;
+  const o=st.map(([t,a])=>`<li><b>${t}</b><ul class="sub">${a.map(x=>`<li>${x}</li>`).join("")}</ul></li>`).join("");
+  if($("steps").innerHTML!==o)$("steps").innerHTML=o;
+  $("atz").textContent=self?"":sched();
+}
 function years(cv){
   const now=new Date().getFullYear();let lo=9999,hi=0;
   for(const r of cv.matchAll(/\b((?:19|20)\d\d)\s*(?:-|–|—|to)\s*((?:19|20)\d\d|present|current|now)\b/gi)){const a=+r[1],b=/\d/.test(r[2])?+r[2]:now;if(a<=b&&b<=now){lo=Math.min(lo,a);hi=Math.max(hi,b)}}
