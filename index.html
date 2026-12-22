@@ -33,6 +33,7 @@ header p{max-width:62ch;margin:14px 0 0;font-size:17px}
 <p>Fill in your profile and get a prompt for Claude, ChatGPT or Meta Muse. Run it on a schedule or whenever you like. Each run it tracks your applications from your email, finds new jobs, tailors your resume and cover letter, and drafts follow-ups. Everything stays in your own accounts.</p>
 <ul class="steps"><li>Never applies or sends for you</li><li>Builds your tracker on the first run</li><li>Your data never touches this page</li></ul>
 </div></header>
+<section id="vid" hidden style="padding:22px 0 0"><div class="wrap"><h2 style="font-size:24px;margin-bottom:10px">Watch the 90-second setup walkthrough</h2><video controls preload="none" poster="setup-walkthrough.jpg" src="setup-walkthrough.mp4" style="width:100%;max-width:860px;border-radius:12px;display:block;background:#000"></video></div></section>
 
 <style>
 main{padding:28px 0 40px}
@@ -554,7 +555,7 @@ $("copy").addEventListener("click",async()=>{
   catch(e){const r=document.createRange();r.selectNodeContents($("pv"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("msg").textContent="Selected. Copy it with your keyboard or long-press."}
 });
 $("reset").addEventListener("click",()=>{$("f").reset();build();suggest();$("msg").textContent=""});
-if(/github\.io$/.test(location.hostname))$("dl").style.display="block";
+if(/github\.io$/.test(location.hostname)){$("dl").style.display="block";$("vid").hidden=false}
 build();
 }
 </script>
