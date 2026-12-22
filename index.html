@@ -58,6 +58,11 @@ pre{background:var(--field);border:1px solid var(--line);border-radius:8px;paddi
 .sub{margin:0;color:var(--mut)}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margin-bottom:6px}legend small{font-weight:400;color:var(--mut);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.q{display:grid;gap:6px}.q>label{font-weight:600;font-size:15px}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}.row select{width:auto}.pre{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{min-height:36px;padding:0 12px;font:500 14px Inter,sans-serif;border-radius:99px;background:var(--field);color:var(--ink);border:1.5px solid var(--line)}
+.opts button[aria-pressed=true]{border-color:var(--g);background:light-dark(#d4f5e4,#123222)}
 .chips label{display:inline-flex;align-items:center;gap:6px;font-weight:500;border:1.5px solid var(--line);background:var(--field);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer}
 .chips input{width:auto;min-height:0;accent-color:var(--g)}
 .chips label:has(input:checked){border-color:var(--g);background:light-dark(#d4f5e4,#123222)}
@@ -80,20 +85,18 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <h2 style="font-size:28px;margin-top:10px">Your profile</h2>
 <div class="two">
 <label>Name / sign-off<input id="name" placeholder="Jordan Rivera"></label>
-<label>Time zone<input id="tz" placeholder="America/Chicago"></label>
+<div class="q"><label for="tz">Time zone</label><select id="tz"><option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option><option value="America/Denver">Mountain</option><option value="America/Phoenix">Arizona</option><option value="America/Los_Angeles">Pacific</option><option value="America/Anchorage">Alaska</option><option value="Pacific/Honolulu">Hawaii</option><option value="other">Other (type it)</option></select><input id="tzo" placeholder="e.g. Europe/London" aria-label="Other time zone" hidden></div>
 </div>
 <label>Your email <small>The agent reads it to log applications and replies.</small><select id="mail"><option value="Gmail">Gmail</option><option value="Outlook (Microsoft 365 connector)">Outlook</option></select></label>
-<label>Titles to skip<input id="skip" placeholder="Intern; Director"></label>
-<label>Locations <small>In order of preference. Say if remote counts.</small><input id="loc" placeholder="Austin, TX; Remote (US)"></label>
+<div class="q"><label for="loc">Locations <small>In order of preference. Tap an option or type your own.</small></label><input id="loc" placeholder="Austin, TX; Remote (US)"><div class="opts" data-for="loc"></div></div>
+<div class="q"><label for="skip">Titles to skip <small>Tap an option or type your own.</small></label><input id="skip" placeholder="Intern; Director"><div class="opts" data-for="skip"></div></div>
+<div class="q"><label for="pay">Minimum pay <small>Tap an amount or type a number.</small></label><div class="row"><span class="pre">$</span><input id="pay" type="number" inputmode="numeric" min="0" step="1000" placeholder="110000"><select id="payu" aria-label="Pay period"><option value="year">per year</option><option value="hour">per hour</option></select></div><div class="opts" data-for="pay"></div></div>
 <div class="two">
-<label>Minimum pay<input id="pay" placeholder="$110,000"></label>
-<label>New leads per day<input id="leads" type="number" min="1" max="25" value="10"></label>
+<div class="q"><label for="leads">New jobs per day</label><input id="leads" type="number" inputmode="numeric" min="1" max="50" value="10"><div class="opts" data-for="leads"></div></div>
+<div class="q"><label for="days">Days before a follow-up</label><input id="days" type="number" inputmode="numeric" min="1" max="60" value="7"><div class="opts" data-for="days"></div></div>
 </div>
 <label>Never claim <small>Skills or titles the agent must never say you have.</small><input id="never" placeholder="Java; people management"></label>
-<div class="two">
 <label>Interview stories doc <small>Optional</small><input id="stories" type="url" placeholder="https://docs.google.com/…"></label>
-<label>Days before a follow-up<input id="days" type="number" min="2" max="30" value="7"></label>
-</div>
 </form>
 
 <section class="out" aria-live="polite">
@@ -196,8 +199,32 @@ const $=i=>document.getElementById(i);
 const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Doc link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["mail","Email"]];
 const need=["name","loc","pay","tz"];
 const tpl=$("tpl").textContent.trim();
-const val=id=>$(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
+const val=id=>{
+  if(id==="tz")return $("tz").value==="other"?$("tzo").value.trim():$("tz").value;
+  if(id==="pay"){const n=+$("pay").value;return n>0?`$${n.toLocaleString("en-US")} per ${$("payu").value}`:""}
+  return $(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
+};
+const OPTS={loc:{add:1,v:["Remote (US)","Hybrid","Open to relocation"]},skip:{add:1,v:["Intern","Junior","Director","VP","Contract"]},leads:{v:[5,10,15,20]},days:{v:[5,7,10,14]},pay:{v:()=>$("payu").value==="hour"?[30,45,60,75,90]:[60000,80000,100000,120000,150000]}};
+const items=id=>$(id).value.split(";").map(x=>x.trim()).filter(Boolean);
+function drawOpts(){
+  for(const box of document.querySelectorAll(".opts")){
+    const id=box.dataset.for,o=OPTS[id],vs=typeof o.v==="function"?o.v():o.v;
+    const on=v=>o.add?items(id).some(x=>x.toLowerCase()===String(v).toLowerCase()):String($(id).value)===String(v);
+    const lab=v=>id==="pay"?(v>=1000?"$"+v/1000+"k":"$"+v):String(v);
+    const h=vs.map(v=>`<button type="button" data-v="${v}" aria-pressed="${on(v)}">${lab(v)}</button>`).join("");
+    if(box.innerHTML!==h)box.innerHTML=h;
+  }
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".opts button");if(!b)return;
+  const id=b.parentElement.dataset.for,o=OPTS[id],v=b.dataset.v,el=$(id);
+  if(o.add){const it=items(id),i=it.findIndex(x=>x.toLowerCase()===v.toLowerCase());if(i>=0)it.splice(i,1);else it.push(v);el.value=it.join("; ")}
+  else el.value=v;
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+});
+{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if([...$("tz").options].some(o=>o.value===z))$("tz").value=z;else if(z){$("tz").value="other";$("tzo").value=z}}
 function build(){
+  $("tzo").hidden=$("tz").value!=="other";drawOpts();
   const prof=F.map(([id,l])=>`- ${l}: ${val(id)}`).join("\n");
   const cvt=$("cv").value.trim(),link=$("resume").value.trim();
   const rt=cvt&&!link?`\n\nMY RESUME (pasted; only used until it's saved as my "Base resume" Google Doc)\n${cvt}`:"";
