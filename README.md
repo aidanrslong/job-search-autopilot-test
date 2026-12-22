@@ -6,7 +6,7 @@ Set up your own daily job search agent in Claude, ChatGPT or Meta Muse, on a sch
 Open the setup page: https://aidanrslong.github.io/job-search-autopilot-test/
 
 ## Files
-- `index.html`: the setup page. List jobs you want and paste your resume to get suggested roles with short reasons, fill in your profile and copy your prompt. It runs only in your browser.
+- `index.html`: the setup page. List jobs you want and upload (PDF) or paste your resume to get suggested roles with short reasons, fill in your profile and copy your prompt. It runs only in your browser.
 - `job-search-autopilot.skill`: guided setup inside Claude (Claude only). Add it as a skill, then say "set up my job search".
 - `prompt-template.txt`: the Claude prompt (daily page with "I applied" buttons), with `{{PROFILE}}` where your profile goes.
 - `prompt-template-other.txt`: the ChatGPT / Meta Muse prompt (daily report; reply "applied: Company - Title" to log a job).

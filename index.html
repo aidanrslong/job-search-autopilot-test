@@ -61,6 +61,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 .q{display:grid;gap:6px}.q>label{font-weight:600;font-size:15px}
 .row{display:flex;gap:8px;align-items:center}.row input{flex:1}.row select{width:auto}.pre{font-weight:600}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
+.up{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;border:1.5px dashed var(--g);border-radius:8px;padding:10px 14px;cursor:pointer;width:fit-content}.up input{position:absolute;width:1px;height:1px;opacity:0}.up:focus-within{outline:3px solid var(--g);outline-offset:2px}
+#cvmsg:empty{display:none}
 .opts button{min-height:36px;padding:0 12px;font:500 14px Inter,sans-serif;border-radius:99px;background:var(--field);color:var(--ink);border:1.5px solid var(--line)}
 .opts button[aria-pressed=true]{border-color:var(--g);background:light-dark(#d4f5e4,#123222)}
 .chips label{display:inline-flex;align-items:center;gap:6px;font-weight:500;border:1.5px solid var(--line);background:var(--field);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer}
@@ -75,11 +77,12 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <form id="f" autocomplete="off">
 <section class="find">
 <h2 style="font-size:28px">What should you look for?</h2>
-<p class="sub">Add the jobs you already have in mind and paste your resume. You'll get suggested roles that fit, with a short reason for each. It all happens in this page; nothing is uploaded.</p>
+<p class="sub">Add the jobs you already have in mind and upload or paste your resume. You'll get suggested roles that fit, with a short reason for each. It all happens in this page; nothing is uploaded.</p>
 <label>Jobs you're interested in <small>One per line, best first. Leave blank if you're not sure.</small><textarea id="tracks" placeholder="Automation Engineer&#10;Solutions Engineer"></textarea></label>
-<label>Your resume <small>Paste the text, or pick a .txt file. The agent tailors this for each job.</small><textarea id="cv" rows="6" placeholder="Paste your resume here"></textarea></label>
-<input id="cvfile" type="file" accept=".txt,text/plain" aria-label="Resume text file">
-<label>Link to your resume in Google Docs (optional) <small>If your resume is already a Google Doc in your Google Drive, paste its link here and the agent makes tailored copies from that file. If not, leave this blank: the agent saves the resume you pasted above as a Google Doc in your Drive on its first run.</small><input id="resume" type="url" placeholder="https://docs.google.com/document/d/…"></label>
+<label>Your resume <small>Upload a PDF, or paste the text. The agent tailors this for each job.</small><textarea id="cv" rows="6" placeholder="Paste your resume here"></textarea></label>
+<label class="up">Upload resume (PDF or .txt)<input id="cvfile" type="file" accept=".pdf,application/pdf,.txt,text/plain"></label>
+<p id="cvmsg" class="sub" aria-live="polite" style="font-size:14px"></p>
+<label>Link to your resume in Google Drive (optional) <small>If your resume is already in your Google Drive, as a Google Doc or a PDF, paste its link here. The agent makes a Google Doc copy if it's a PDF, then tailors copies of that. If not, leave this blank: the agent saves the resume above as a Google Doc in your Drive on its first run.</small><input id="resume" type="url" placeholder="https://docs.google.com/document/d/…"></label>
 <div id="sug" aria-live="polite"></div>
 </section>
 <h2 style="font-size:28px;margin-top:10px">Your profile</h2>
@@ -137,7 +140,7 @@ If my Google Drive has no spreadsheet named "Job Search Tracker", create it in m
 - "My profile": Field | Value. One row per line of MY PROFILE above, filled in.
 - "Applications": Date applied | Company | Job title | Applied via | Location | Pay | Status | Status date | Email | Notes | Contact | Contact LinkedIn | Cover letter | LinkedIn note (under 300 chars) | Follow-up message | Follow-up due | Follow-up status
 - "Leads": Company | Job title | Location | Tailored resume | Job posting | Applied? | Who to contact | Find them on LinkedIn | LinkedIn intro (under 300 characters) | Added | Applicants | Cover letter | Fit and gaps
-Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank and this prompt includes MY RESUME text, create a Google Doc named "Base resume" in that folder from that text, keeping its wording exactly, and put its link in My profile. If there's no link and no text, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
+Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link points to a PDF or Word file, create a Google Doc named "Base resume" in that folder from its text, keeping the wording exactly, put its link in My profile and use it from then on. If my base resume link is blank and this prompt includes MY RESUME text, create a Google Doc named "Base resume" in that folder from that text, keeping its wording exactly, and put its link in My profile. If there's no link and no text, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
 On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
 
 PICK MY JOB TRACKS
@@ -200,7 +203,7 @@ If my Google Drive has no spreadsheet named "Job Search Tracker", create it in m
 - "My profile": Field | Value. One row per line of MY PROFILE above, filled in.
 - "Applications": Date applied | Company | Job title | Applied via | Location | Pay | Status | Status date | Email | Notes | Contact | Contact LinkedIn | Cover letter | LinkedIn note (under 300 chars) | Follow-up message | Follow-up due | Follow-up status
 - "Leads": Company | Job title | Location | Tailored resume | Job posting | Applied? | Who to contact | Find them on LinkedIn | LinkedIn intro (under 300 characters) | Added | Applicants | Cover letter | Fit and gaps
-Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank and this prompt includes MY RESUME text, create a Google Doc named "Base resume" in that folder from that text, keeping its wording exactly, and put its link in My profile. If there's no link and no text, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
+Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link points to a PDF or Word file, create a Google Doc named "Base resume" in that folder from its text, keeping the wording exactly, put its link in My profile and use it from then on. If my base resume link is blank and this prompt includes MY RESUME text, create a Google Doc named "Base resume" in that folder from that text, keeping its wording exactly, and put its link in My profile. If there's no link and no text, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
 If you can't create or edit files in my Google Drive, keep going without them: put each new or changed tracker row in the report as a table I can paste into my own copy of the tracker, and put tailored resume and cover letter text in the report instead of Docs.
 On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
 
@@ -259,7 +262,7 @@ If you can't edit my tracker, give me the exact row or cell change to paste inst
 <script>
 {
 const $=i=>document.getElementById(i);
-const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Doc link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["mail","Email"]];
+const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Drive link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["mail","Email"]];
 const need=["name","loc","pay","tz"];
 const tpl=$("tpl").textContent.trim(),tpl2=$("tpl2").textContent.trim();
 const plat=()=>document.querySelector("input[name=plat]:checked").value,self_=()=>document.querySelector("input[name=how]:checked").value==="self";
@@ -367,7 +370,32 @@ function suggest(){
   if($("sug").innerHTML!==out)$("sug").innerHTML=out;
 }
 $("sug").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;const ta=$("tracks");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+b.dataset.t;build();suggest()});
-$("cvfile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{$("cv").value=await f.text();suggest();build()}catch(x){}});
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const addScript=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc)});
+let pdfReady=null;
+const loadPdf=()=>pdfReady||(pdfReady=addScript(PDFJS+"pdf.min.js").then(()=>addScript(PDFJS+"pdf.worker.min.js")).then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";return pdfjsLib}).catch(e=>{pdfReady=null;throw e}));
+async function pdfText(buf){
+  const lib=await loadPdf(),doc=await lib.getDocument({data:buf}).promise,out=[];
+  for(let i=1;i<=doc.numPages;i++){
+    const tc=await (await doc.getPage(i)).getTextContent();let y=null,line="";
+    for(const it of tc.items){if(!("str" in it))continue;const ny=Math.round(it.transform[5]);if(y!==null&&Math.abs(ny-y)>2){out.push(line.trim());line=""}line+=(line&&!line.endsWith(" ")&&it.str&&!it.str.startsWith(" ")?" ":"")+it.str;y=ny;if(it.hasEOL){out.push(line.trim());line="";y=null}}
+    if(line.trim())out.push(line.trim());out.push("");
+  }
+  return {text:out.join("\n").replace(/\n{3,}/g,"\n\n").trim(),pages:doc.numPages};
+}
+$("cvfile").addEventListener("change",async e=>{
+  const f=e.target.files[0],msg=$("cvmsg");if(!f)return;
+  try{
+    if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){
+      msg.textContent="Reading your PDF…";
+      const r=await pdfText(new Uint8Array(await f.arrayBuffer()));
+      if(r.text.replace(/\s/g,"").length<50){msg.textContent="That PDF has no readable text, likely a scanned image. Paste your resume text instead.";return}
+      $("cv").value=r.text;msg.textContent=`Read ${r.pages} page${r.pages>1?"s":""} from ${f.name}. Check the text above and fix anything that came out jumbled.`;
+    }else{$("cv").value=await f.text();msg.textContent=`Loaded ${f.name}.`}
+    suggest();build();
+  }catch(x){msg.textContent="Couldn't read that file. Paste your resume text instead."}
+  e.target.value="";
+});
 $("f").addEventListener("input",()=>{build();suggest()});
 $("f").addEventListener("change",()=>{build();suggest()});
 $("f").addEventListener("submit",e=>e.preventDefault());
