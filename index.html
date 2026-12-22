@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mut:light-dark(#4a5058,#a7b8ae);--g:#00a862;--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#d9e2dc,#21392c);--field:light-dark(#fff,#0b1c13)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mut:light-dark(#4a5058,#a7b8ae);--g:#00a862;--gd:light-dark(#007a47,#3ddc97);--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#d9e2dc,#21392c);--field:light-dark(#fff,#0b1c13)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -33,7 +33,7 @@ header p{max-width:62ch;margin:14px 0 0;font-size:17px}
 <p>Fill in your profile and get a prompt for Claude, ChatGPT or Meta Muse. Run it on a schedule or whenever you like. Each run it tracks your applications from your email, finds new jobs, tailors your resume and cover letter, and drafts follow-ups. Everything stays in your own accounts.</p>
 <ul class="steps"><li>Never applies or sends for you</li><li>Builds your tracker on the first run</li><li>Your data never touches this page</li></ul>
 </div></header>
-<section id="vid" hidden style="padding:22px 0 0"><div class="wrap"><h2 style="font-size:24px;margin-bottom:10px">Watch the 90-second setup walkthrough</h2><video controls preload="none" poster="setup-walkthrough.jpg" src="setup-walkthrough.mp4" style="width:100%;max-width:860px;border-radius:12px;display:block;background:#000"></video></div></section>
+<section id="vid" hidden style="padding:22px 0 0"><div class="wrap"><h2 style="font-size:24px;margin-bottom:10px">Watch the 2-minute setup walkthrough</h2><video controls preload="none" poster="setup-walkthrough.jpg" src="setup-walkthrough.mp4" style="width:100%;max-width:860px;border-radius:12px;display:block;background:#000"></video></div></section>
 
 <style>
 main{padding:28px 0 40px}
@@ -120,16 +120,16 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 </div></main>
 
 <style>
-.how{background:var(--ink);color:var(--bg);padding:34px 0 40px}
+.how{background:var(--mist);color:var(--ink);padding:34px 0 40px;border-top:1px solid var(--line)}
 .how h2{font-size:clamp(26px,4vw,36px)}
-.how ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:0;margin:20px 0 0;list-style:none;counter-reset:s}
-.how li{counter-increment:s;border-top:3px solid var(--g);padding-top:12px}
-.how li::before{content:counter(s);display:block;font:700 34px "Space Grotesk",sans-serif;color:var(--g)}
-.how .sub{display:block;list-style:disc;padding-left:20px;margin:8px 0 0}.how .sub li{border:0;padding:0 0 4px;counter-increment:none}.how .sub li::before{content:none}.how code{background:rgba(127,127,127,.25);padding:1px 5px;border-radius:4px}
-#when{display:grid;gap:8px;margin:0 0 10px}#when[hidden],#where[hidden]{display:none}.how .sub b{display:inline;margin:0}#when .row label{font-weight:600}#at{width:150px;flex:none}#where{order:3}#when .row{flex-wrap:wrap}
+.how ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;padding:0;margin:20px 0 0;list-style:none;counter-reset:s}
+.how li{counter-increment:s;background:var(--field);border:1.5px solid var(--line);border-top:5px solid var(--g);border-radius:10px;padding:14px 18px 16px;transition:box-shadow .3s,border-color .3s}.how li.hl{border-color:var(--g);box-shadow:0 0 0 4px light-dark(#bfeed6,#1d5c3d)}
+.how li::before{content:counter(s);display:block;font:700 34px "Space Grotesk",sans-serif;color:var(--gd)}
+.how .ss{display:block;list-style:disc;padding-left:20px;margin:8px 0 0}.how .ss li{border:0;border-radius:0;background:none;padding:0 0 6px;counter-increment:none;font-size:15.5px;line-height:1.5}.how .ss li::before{content:none}.how code{background:light-dark(#e3efe7,#1c2e23);color:var(--ink);padding:1px 6px;border-radius:4px;font-size:14px}
+#when{display:grid;gap:8px;margin:0 0 10px}#when[hidden],#where[hidden]{display:none}.how .ss b{display:inline;margin:0}#when .row label{font-weight:600}#at{width:150px;flex:none}#where{order:3}#when .row{flex-wrap:wrap}
 .how b{display:block;margin-bottom:4px}
 #dl{margin-top:24px;display:none}
-#dl a{display:inline-block;margin:6px 12px 0 0;color:var(--g);font-weight:600}
+#dl a{display:inline-block;margin:6px 12px 0 0;color:var(--gd);font-weight:600}
 footer{padding:18px 0 30px;font-size:13px;color:var(--mut)}
 </style>
 <section class="how"><div class="wrap">
@@ -488,7 +488,7 @@ function steps(){
   const self=self_();$("when").hidden=self;
   const st=STEPS(plat(),self,sched(),conn($("mail").value),pc_());$("where").hidden=plat()!=="claude"||self;
   $("sth").textContent=`Set it up in ${st.length} steps`;
-  const o=st.map(([t,a])=>`<li><b>${t}</b><ul class="sub">${a.map(x=>`<li>${x}</li>`).join("")}</ul></li>`).join("");
+  const o=st.map(([t,a])=>`<li><b>${t}</b><ul class="ss">${a.map(x=>`<li>${x}</li>`).join("")}</ul></li>`).join("");
   if($("steps").innerHTML!==o)$("steps").innerHTML=o;
   $("atz").textContent=self?"":sched();
 }
