@@ -63,6 +63,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .up{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;border:1.5px dashed var(--g);border-radius:8px;padding:10px 14px;cursor:pointer;width:fit-content}.up input{position:absolute;width:1px;height:1px;opacity:0}.up:focus-within{outline:3px solid var(--g);outline-offset:2px}
 #cvmsg:empty{display:none}
+#sitesug:empty{display:none}#sitesug{background:var(--field);border:1.5px solid var(--g);border-radius:8px;padding:10px 12px;display:grid;gap:8px}#sitesug p{margin:0;font-size:14px}#sitesug .row{flex-wrap:wrap;gap:6px}#sitesug button{min-height:36px;padding:0 12px;font:500 14px Inter,sans-serif;border-radius:99px}
 .opts button{min-height:36px;padding:0 12px;font:500 14px Inter,sans-serif;border-radius:99px;background:var(--field);color:var(--ink);border:1.5px solid var(--line)}
 .opts button.more{border-style:dashed;color:var(--g)}
 .opts button[aria-pressed=true]{border-color:var(--g);background:light-dark(#d4f5e4,#123222)}
@@ -93,7 +94,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 </div>
 <label>Your email <small>The agent reads it to log applications and replies.</small><select id="mail"><option value="Gmail">Gmail</option><option value="Outlook (Microsoft 365 connector)">Outlook</option></select></label>
 <div class="q"><label for="loc">Locations <small>In order of preference. Tap an option or type your own.</small></label><input id="loc" placeholder="Austin, TX; Remote (US)"><div class="opts" data-for="loc"></div></div>
-<div class="q"><label for="sites">Sites to search <small>Tap to add or remove, or type your own (e.g. a niche job board).</small></label><input id="sites" value="LinkedIn; Indeed; ZipRecruiter; Company career pages"><div class="opts" data-for="sites"></div><p id="sitetip" class="sub" aria-live="polite" style="font-size:14px;min-height:1.5em;margin:0">Hover or tap and hold a site to see what it's for.</p></div>
+<div class="q"><label for="sites">Sites to search <small>Tap to add or remove, or type your own (e.g. a niche job board).</small></label><input id="sites" value="LinkedIn; Indeed; ZipRecruiter; Company career pages"><div class="opts" data-for="sites"></div><div id="sitesug"></div>
+<p id="sitetip" class="sub" aria-live="polite" style="font-size:14px;min-height:1.5em;margin:0">Hover or tap and hold a site to see what it's for.</p></div>
 <div class="q"><label for="skip">Titles to skip <small>Tap an option or type your own.</small></label><input id="skip" placeholder="Intern; Director"><div class="opts" data-for="skip"></div></div>
 <div class="q"><label for="pay">Minimum pay <small>Tap an amount or type a number.</small></label><div class="row"><span class="pre">$</span><input id="pay" type="number" inputmode="numeric" min="0" step="1000" placeholder="110000"><select id="payu" aria-label="Pay period"><option value="year">per year</option><option value="hour">per hour</option></select></div><div class="opts" data-for="pay"></div></div>
 <div class="two">
@@ -302,10 +304,41 @@ document.addEventListener("click",e=>{
   else el.value=v;
   el.dispatchEvent(new Event("input",{bubbles:true}));
 });
+const SITE_RULES=[
+[/\b(software|developer|engineer|devops|cloud|data|it\b|cyber|security analyst|network|qa|automation|rpa|programmer|product manager|program manager|technical|solutions)/i,["Dice","Built In","Wellfound"],"tech roles"],
+[/\b(designer|ux|ui|graphic|product design)/i,["Dribbble"],"design roles"],
+[/\b(nurse|rn\b|lpn|cna|medical|health|pharmac|dental|therap|clinic|emt|paramedic|hospital|patient)/i,["Vivian Health","Health eCareers"],"healthcare roles"],
+[/\b(teacher|teaching|school|tutor|paraprofessional|k-12|classroom)/i,["SchoolSpring"],"school roles"],
+[/\b(professor|lecturer|university|college|higher ed|academic|instructional design)/i,["HigherEdJobs"],"college roles"],
+[/\b(government|federal|public sector|policy|city of|county|state of)/i,["USAJobs","GovernmentJobs.com"],"government roles"],
+[/\b(clearance|defense|dod)/i,["ClearanceJobs"],"cleared roles"],
+[/\b(nonprofit|non-profit|social work|case manager|counselor|advocate|community)/i,["Idealist"],"nonprofit and social service roles"],
+[/\b(restaurant|chef|cook|server|bartender|barista|kitchen)/i,["Poached","Snagajob"],"restaurant roles"],
+[/\b(hotel|hospitality|front desk|concierge|event)/i,["Hcareers"],"hospitality roles"],
+[/\b(retail|cashier|warehouse|driver|delivery|associate|hourly|stock)/i,["Snagajob"],"hourly roles"],
+[/\b(accountant|accounting|finance|financial|bank|banking|audit|loan|investment|analyst, finance|trader|trading)/i,["eFinancialCareers"],"finance roles"],
+[/\b(intern|internship|student|graduate|entry[- ]level|new grad)/i,["Handshake"],"student and entry-level roles"],
+[/\b(startup|founding|early[- ]stage)/i,["Wellfound","Work at a Startup"],"startup roles"]];
+const BUILTIN_CITIES=/\b(austin|new york|nyc|san francisco|bay area|boston|chicago|seattle|los angeles|la\b|colorado|denver|boulder)/i;
+function siteSuggest(){
+  const jobs=$("tracks").value,loc=$("loc").value,have=items("sites").map(x=>x.toLowerCase()),out=new Map();
+  const add=(site,why)=>{if(!have.includes(site.toLowerCase())&&!out.has(site))out.set(site,why)};
+  for(const [re,sites,why] of SITE_RULES){const m=jobs.match(re);if(m)sites.forEach(x=>add(x,`Fits ${why} like ${jobs.split(/\n+/).find(l=>re.test(l))?.trim()||m[0]}`))}
+  if(/remote/i.test(loc)){add("We Work Remotely","You want remote work");add("FlexJobs","You want remote or flexible work")}
+  const city=loc.match(BUILTIN_CITIES);if(city&&out.has("Built In"))out.set("Built In",out.get("Built In")+`, with a page for ${city[0].replace(/\b\w/g,c=>c.toUpperCase())}`);if(city&&[...out.keys(),...have].some(x=>/^(dice|built in|wellfound)$/i.test(x)||/tech/.test(out.get(x)||"")))add("Built In",`Built In has a page for ${city[0].replace(/\b\w/g,c=>c.toUpperCase())}`);
+  if(/(state|county|city)/i.test(jobs))add("GovernmentJobs.com","For state and local government jobs");
+  const arr=[...out.entries()].slice(0,8);
+  const h=arr.length?`<p><b>Suggested for your jobs and location</b></p><div class="row">${arr.map(([s,w])=>`<button type="button" class="alt" data-add="${esc(s)}" title="${esc(w)}">+ ${esc(s)}</button>`).join("")}${arr.length>1?`<button type="button" data-addall="1">Add all</button>`:""}</div><p class="sub">${esc(arr.map(([s,w])=>`${s}: ${w}`).join(". "))}.</p>`:"";
+  if($("sitesug").innerHTML!==h)$("sitesug").innerHTML=h;
+}
+$("sitesug").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const el=$("sites"),it=items("sites");
+  const list=b.dataset.addall?[...$("sitesug").querySelectorAll("[data-add]")].map(x=>x.dataset.add):[b.dataset.add];
+  for(const v of list)if(!it.some(x=>x.toLowerCase()===v.toLowerCase()))it.push(v);el.value=it.join("; ");el.dispatchEvent(new Event("input",{bubbles:true}))});
 const showTip=e=>{const b=e.target.closest(".opts[data-for=sites] button[data-v]");if(!b)return;const i=SITE_INFO.find(x=>x[0]===b.dataset.v);if(i)$("sitetip").textContent=`${i[0]}: ${i[1]}`};
 for(const ev of["pointerover","focusin","touchstart"])document.addEventListener(ev,showTip,{passive:true});
 {const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if([...$("tz").options].some(o=>o.value===z))$("tz").value=z;else if(z){$("tz").value="other";$("tzo").value=z}}
 function build(){
+  if(typeof siteSuggest==="function")siteSuggest();
   $("tzo").hidden=$("tz").value!=="other";drawOpts();
   const prof=F.map(([id,l])=>`- ${l}: ${val(id)}`).join("\n");
   const cvt=$("cv").value.trim(),link=$("resume").value.trim();
