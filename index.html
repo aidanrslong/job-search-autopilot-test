@@ -92,7 +92,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <div class="q"><label for="skip">Titles to skip <small>Tap an option or type your own.</small></label><input id="skip" placeholder="Intern; Director"><div class="opts" data-for="skip"></div></div>
 <div class="q"><label for="pay">Minimum pay <small>Tap an amount or type a number.</small></label><div class="row"><span class="pre">$</span><input id="pay" type="number" inputmode="numeric" min="0" step="1000" placeholder="110000"><select id="payu" aria-label="Pay period"><option value="year">per year</option><option value="hour">per hour</option></select></div><div class="opts" data-for="pay"></div></div>
 <div class="two">
-<div class="q"><label for="leads">New jobs per day</label><input id="leads" type="number" inputmode="numeric" min="1" max="50" value="10"><div class="opts" data-for="leads"></div></div>
+<div class="q"><label for="leads">New jobs per day</label><input id="leads" inputmode="numeric" value="10" placeholder="10 or Unlimited"><div class="opts" data-for="leads"></div></div>
 <div class="q"><label for="days">Days before a follow-up</label><input id="days" type="number" inputmode="numeric" min="1" max="60" value="7"><div class="opts" data-for="days"></div></div>
 </div>
 <label>Never claim <small>Skills or titles the agent must never say you have.</small><input id="never" placeholder="Java; people management"></label>
@@ -172,7 +172,7 @@ For each new interview request: put it at the top of the page with a link to the
 - Mark rows whose job was rejected or closed "Skip".
 
 4. FIND NEW JOBS
-Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
+Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. If it says "Unlimited", add every job that passes these filters, best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
 
 5. RESUME AND COVER LETTER FOR EACH NEW JOB
 In my Tailored Resumes folder, make (or reuse) a subfolder named today's date. Copy my base resume into it as "<Company> - <Job title> - Resume" and rewrite the summary and bullet order for the posting. Write a cover letter, "<Company> - <Job title> - Cover letter": 3-4 short paragraphs, specific to the posting, ending with my sign-off. Export each as a PDF and check it fits on one page; trim until it does.
@@ -204,7 +204,7 @@ const val=id=>{
   if(id==="pay"){const n=+$("pay").value;return n>0?`$${n.toLocaleString("en-US")} per ${$("payu").value}`:""}
   return $(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
 };
-const OPTS={loc:{add:1,v:["Remote (US)","Hybrid","Open to relocation"]},skip:{add:1,v:["Intern","Junior","Director","VP","Contract"]},leads:{v:[5,10,15,20]},days:{v:[5,7,10,14]},pay:{v:()=>$("payu").value==="hour"?[30,45,60,75,90]:[60000,80000,100000,120000,150000]}};
+const OPTS={loc:{add:1,v:["Remote (US)","Hybrid","Open to relocation"]},skip:{add:1,v:["Intern","Junior","Director","VP","Contract"]},leads:{v:[5,10,15,20,"Unlimited"]},days:{v:[5,7,10,14]},pay:{v:()=>$("payu").value==="hour"?[30,45,60,75,90]:[60000,80000,100000,120000,150000]}};
 const items=id=>$(id).value.split(";").map(x=>x.trim()).filter(Boolean);
 function drawOpts(){
   for(const box of document.querySelectorAll(".opts")){
