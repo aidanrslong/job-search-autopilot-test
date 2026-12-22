@@ -20,4 +20,4 @@ Then open http://localhost:8000. Or just double-click index.html.
 ## You need
 A Claude plan with scheduled tasks, plus Google Drive, Google Sheets and Google Docs connected in Claude.
 
-Email: connect Gmail, Outlook (Microsoft 365), Fastmail or Zoho Mail so the agent can log applications and replies. Using Yahoo, iCloud, AOL or another email with no Claude connector? Pick "other" on the setup page: the agent skips email and uses your "I applied" taps, or forward job mail to a Gmail or Outlook address and connect that.
+Email: connect Gmail or Outlook (through the Microsoft 365 connector) so the agent can log applications and replies.

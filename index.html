@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Job search autopilot setup</title>
-<meta name="claude:search" content="A setup page for a daily job search agent that works with Gmail, Outlook and other email. You list jobs you are interested in and paste your resume to get suggested roles with short reasons, then fill in a short profile (locations, minimum pay, resume link) and the page builds a ready-to-paste prompt for a Claude scheduled task that tracks applications, finds new jobs and drafts tailored resumes. Clean white page with a green band, form on one side and a live prompt preview on the other. Also called a prompt builder or job hunt agent wizard.">
+<meta name="claude:search" content="A setup page for a daily job search agent that works with Gmail or Outlook. You list jobs you are interested in and paste your resume to get suggested roles with short reasons, then fill in a short profile (locations, minimum pay, resume link) and the page builds a ready-to-paste prompt for a Claude scheduled task that tracks applications, finds new jobs and drafts tailored resumes. Clean white page with a green band, form on one side and a live prompt preview on the other. Also called a prompt builder or job hunt agent wizard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -82,8 +82,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <label>Name / sign-off<input id="name" placeholder="Jordan Rivera"></label>
 <label>Time zone<input id="tz" placeholder="America/Chicago"></label>
 </div>
-<label>Your email <small>The agent reads it to log applications and replies. With no connector, it skips email and uses your "I applied" taps instead.</small><select id="mail"><option value="Gmail">Gmail</option><option value="Outlook (Microsoft 365 connector)">Outlook / Microsoft 365</option><option value="Fastmail">Fastmail</option><option value="Zoho Mail">Zoho Mail</option><option value="None">Yahoo, iCloud, AOL or other (no connector)</option></select></label>
-<p id="mailnote" class="sub" style="display:none;font-size:14px">Tip: to get email tracking anyway, forward job-related mail to a Gmail or Outlook address and pick that one.</p>
+<label>Your email <small>The agent reads it to log applications and replies.</small><select id="mail"><option value="Gmail">Gmail</option><option value="Outlook (Microsoft 365 connector)">Outlook</option></select></label>
 <label>Titles to skip<input id="skip" placeholder="Intern; Director"></label>
 <label>Locations <small>In order of preference. Say if remote counts.</small><input id="loc" placeholder="Austin, TX; Remote (US)"></label>
 <div class="two">
@@ -119,7 +118,7 @@ footer{padding:18px 0 30px;font-size:13px;color:var(--mut)}
 <section class="how"><div class="wrap">
 <h2>Run it in four steps</h2>
 <ol>
-<li><b>Connect your apps</b>In Claude, connect Google Drive, Google Sheets and Google Docs, plus your email if it has a connector (Gmail, Outlook through Microsoft 365, Fastmail or Zoho Mail).</li>
+<li><b>Connect your apps</b>In Claude, connect Google Drive, Google Sheets and Google Docs, plus Gmail or Outlook (through the Microsoft 365 connector).</li>
 <li><b>Create the task</b>Ask Claude to create a scheduled task named "Daily job search" for weekday mornings, and paste your prompt.</li>
 <li><b>Run it once</b>The first run builds your Job Search Tracker sheet and Tailored Resumes folder in your Drive and sends you the links.</li>
 <li><b>Use your daily page</b>Each morning, open your Job Search Daily page, apply where you like, and tap "I applied".</li>
@@ -153,7 +152,7 @@ RULES
 - All dates are YYYY-MM-DD in my time zone.
 
 1. UPDATE APPLICATIONS FROM MY EMAIL (last 3 days)
-Read my inbox through the Claude connector for the Email in My profile (for example Gmail, Outlook through Microsoft 365, Fastmail or Zoho Mail). If that email isn't connected, or My profile says "None", skip the email parts of steps 1 and 2: use the rows I add with the "I applied" button and any statuses I type into the tracker, still mark "No response" after 30 days, and on the first run only, tell me which connector would let you read my email.
+Read my inbox through the Claude connector for the Email in My profile: Gmail, or Outlook through the Microsoft 365 connector. If it isn't connected, skip the email parts of steps 1 and 2: use the rows I add with the "I applied" button and any statuses I type into the tracker, still mark "No response" after 30 days, and on the first run only, tell me which connector would let you read my email.
 - New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the message, Notes).
 - Rows I added from the daily page: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
 - Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
@@ -199,7 +198,6 @@ const need=["name","loc","pay","tz"];
 const tpl=$("tpl").textContent.trim();
 const val=id=>$(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
 function build(){
-  $("mailnote").style.display=$("mail").value==="None"?"block":"none";
   const prof=F.map(([id,l])=>`- ${l}: ${val(id)}`).join("\n");
   const cvt=$("cv").value.trim(),link=$("resume").value.trim();
   const rt=cvt&&!link?`\n\nMY RESUME (pasted; only used until it's saved as my "Base resume" Google Doc)\n${cvt}`:"";

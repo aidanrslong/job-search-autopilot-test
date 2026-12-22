@@ -23,7 +23,7 @@ RULES
 - All dates are YYYY-MM-DD in my time zone.
 
 1. UPDATE APPLICATIONS FROM MY EMAIL (last 3 days)
-Read my inbox through the Claude connector for the Email in My profile (for example Gmail, Outlook through Microsoft 365, Fastmail or Zoho Mail). If that email isn't connected, or My profile says "None", skip the email parts of steps 1 and 2: use the rows I add with the "I applied" button and any statuses I type into the tracker, still mark "No response" after 30 days, and on the first run only, tell me which connector would let you read my email.
+Read my inbox through the Claude connector for the Email in My profile: Gmail, or Outlook through the Microsoft 365 connector. If it isn't connected, skip the email parts of steps 1 and 2: use the rows I add with the "I applied" button and any statuses I type into the tracker, still mark "No response" after 30 days, and on the first run only, tell me which connector would let you read my email.
 - New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the message, Notes).
 - Rows I added from the daily page: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
 - Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
