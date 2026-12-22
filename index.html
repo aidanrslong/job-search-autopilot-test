@@ -92,6 +92,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 </div>
 <label>Your email <small>The agent reads it to log applications and replies.</small><select id="mail"><option value="Gmail">Gmail</option><option value="Outlook (Microsoft 365 connector)">Outlook</option></select></label>
 <div class="q"><label for="loc">Locations <small>In order of preference. Tap an option or type your own.</small></label><input id="loc" placeholder="Austin, TX; Remote (US)"><div class="opts" data-for="loc"></div></div>
+<div class="q"><label for="sites">Sites to search <small>Tap to add or remove, or type your own (e.g. a niche job board).</small></label><input id="sites" value="LinkedIn; Indeed; ZipRecruiter; Company career pages"><div class="opts" data-for="sites"></div></div>
 <div class="q"><label for="skip">Titles to skip <small>Tap an option or type your own.</small></label><input id="skip" placeholder="Intern; Director"><div class="opts" data-for="skip"></div></div>
 <div class="q"><label for="pay">Minimum pay <small>Tap an amount or type a number.</small></label><div class="row"><span class="pre">$</span><input id="pay" type="number" inputmode="numeric" min="0" step="1000" placeholder="110000"><select id="payu" aria-label="Pay period"><option value="year">per year</option><option value="hour">per hour</option></select></div><div class="opts" data-for="pay"></div></div>
 <div class="two">
@@ -172,7 +173,7 @@ For each new interview request: put it at the top of the page with a link to the
 - Mark rows whose job was rejected or closed "Skip".
 
 4. FIND NEW JOBS
-Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. If it says "Unlimited", add every job that passes these filters, best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
+Search jobs posted in the last 24-48 hours on each site in my "Sites to search", sorted by most recent where the site allows. "Company career pages" means the career pages of companies that hire for my tracks. If Sites to search is blank, use LinkedIn, Indeed, ZipRecruiter, Dice, Built In and company career pages. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. If it says "Unlimited", add every job that passes these filters, best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
 
 5. RESUME AND COVER LETTER FOR EACH NEW JOB
 In my Tailored Resumes folder, make (or reuse) a subfolder named today's date. Copy my base resume into it as "<Company> - <Job title> - Resume" and rewrite the summary and bullet order for the posting. Write a cover letter, "<Company> - <Job title> - Cover letter": 3-4 short paragraphs, specific to the posting, ending with my sign-off. Export each as a PDF and check it fits on one page; trim until it does.
@@ -236,7 +237,7 @@ For each new interview request: put it at the top of the report with a link to t
 - Mark rows whose job was rejected or closed "Skip".
 
 4. FIND NEW JOBS
-Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. If it says "Unlimited", add every job that passes these filters, best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
+Search jobs posted in the last 24-48 hours on each site in my "Sites to search", sorted by most recent where the site allows. "Company career pages" means the career pages of companies that hire for my tracks. If Sites to search is blank, use LinkedIn, Indeed, ZipRecruiter, Dice, Built In and company career pages. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. If it says "Unlimited", add every job that passes these filters, best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
 
 5. RESUME AND COVER LETTER FOR EACH NEW JOB
 In my Tailored Resumes folder, make (or reuse) a subfolder named today's date. Copy my base resume into it as "<Company> - <Job title> - Resume" and rewrite the summary and bullet order for the posting. Write a cover letter, "<Company> - <Job title> - Cover letter": 3-4 short paragraphs, specific to the posting, ending with my sign-off. Export each as a PDF and check it fits on one page; trim until it does.
@@ -262,7 +263,7 @@ If you can't edit my tracker, give me the exact row or cell change to paste inst
 <script>
 {
 const $=i=>document.getElementById(i);
-const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Drive link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["mail","Email"]];
+const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["sites","Sites to search"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Drive link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["mail","Email"]];
 const need=["name","loc","pay","tz"];
 const tpl=$("tpl").textContent.trim(),tpl2=$("tpl2").textContent.trim();
 const plat=()=>document.querySelector("input[name=plat]:checked").value,self_=()=>document.querySelector("input[name=how]:checked").value==="self";
@@ -272,7 +273,7 @@ const val=id=>{
   if(id==="pay"){const n=+$("pay").value;return n>0?`$${n.toLocaleString("en-US")} per ${$("payu").value}`:""}
   return $(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
 };
-const OPTS={loc:{add:1,v:["Remote (US)","Hybrid","Open to relocation"]},skip:{add:1,v:["Intern","Junior","Director","VP","Contract"]},leads:{v:[5,10,15,20,"Unlimited"]},days:{v:[5,7,10,14]},pay:{v:()=>$("payu").value==="hour"?[30,45,60,75,90]:[60000,80000,100000,120000,150000]}};
+const OPTS={loc:{add:1,v:["Remote (US)","Hybrid","Open to relocation"]},skip:{add:1,v:["Intern","Junior","Director","VP","Contract"]},sites:{add:1,v:["LinkedIn","Indeed","ZipRecruiter","Glassdoor","Company career pages","Google Jobs","Dice","Built In","Wellfound","We Work Remotely","USAJobs","Handshake"]},leads:{v:[5,10,15,20,"Unlimited"]},days:{v:[5,7,10,14]},pay:{v:()=>$("payu").value==="hour"?[30,45,60,75,90]:[60000,80000,100000,120000,150000]}};
 const items=id=>$(id).value.split(";").map(x=>x.trim()).filter(Boolean);
 function drawOpts(){
   for(const box of document.querySelectorAll(".opts")){
