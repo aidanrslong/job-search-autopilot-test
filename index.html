@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Job search autopilot setup</title>
+<meta name="claude:search" content="A setup page for a daily job search agent. You list jobs you are interested in, paste your resume and answer seven questions to get more suggested job titles, then fill in a short profile (locations, minimum pay, resume link) and the page builds a ready-to-paste prompt for a Claude scheduled task that tracks applications, finds new jobs and drafts tailored resumes. Clean white page with a green band, form on one side and a live prompt preview on the other. Also called a prompt builder or job hunt agent wizard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mut:light-dark(#4a5058,#a7b8ae);--g:#00a862;--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#d9e2dc,#21392c);--field:light-dark(#fff,#0b1c13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--g);color:#04140b;padding:36px 0 30px}
+header h1{font-size:clamp(32px,6vw,52px);max-width:16ch}
+header p{max-width:62ch;margin:14px 0 0;font-size:17px}
+.steps{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;padding:0;list-style:none;font-weight:600}
+.steps li::before{content:"✓ ";}
+</style>
+<header><div class="wrap">
+<h1>Set up your own job search agent</h1>
+<p>Fill in your profile and get a prompt for a Claude scheduled task. Each weekday it tracks your applications from Gmail, finds new jobs, tailors your resume and cover letter, and drafts follow-ups. Everything stays in your own Google account.</p>
+<ul class="steps"><li>Never applies or sends for you</li><li>Builds your tracker on the first run</li><li>Your data never touches this page</li></ul>
+</div></header>
+
+<style>
+main{padding:28px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:14px}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--mut);font-size:13px}
+input,textarea,select{font:16px/1.4 Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:66px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.out{position:sticky;top:16px;background:var(--mist);border-radius:12px;padding:18px}
+.out h2{font-size:24px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+#msg{font-size:14px;color:var(--mut)}
+pre{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:14px;max-height:460px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:0}
+#miss{font-size:14px;margin:0 0 8px}
+.find{background:var(--mist);border-radius:12px;padding:18px;display:grid;gap:14px}
+.sub{margin:0;color:var(--mut)}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margin-bottom:6px}legend small{font-weight:400;color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:6px;font-weight:500;border:1.5px solid var(--line);background:var(--field);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer}
+.chips input{width:auto;min-height:0;accent-color:var(--g)}
+.chips label:has(input:checked){border-color:var(--g);background:light-dark(#d4f5e4,#123222)}
+#sug .card{background:var(--field);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:8px;padding:12px 14px;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+#sug .card b{font-size:17px}#sug .card p{margin:0;font-size:14px;color:var(--mut);grid-column:1}
+#sug .card button{grid-row:1/3;grid-column:2;min-height:40px;padding:0 14px}
+#sug .lvl{font-size:14px;margin:6px 0 0}
+</style>
+<main><div class="wrap grid">
+<form id="f" autocomplete="off">
+<section class="find">
+<h2 style="font-size:28px">What should you look for?</h2>
+<p class="sub">Add the jobs you already have in mind, then paste your resume and answer a few questions to get more ideas. It all happens in this page; nothing is uploaded.</p>
+<label>Jobs you're interested in <small>One per line, best first. Leave blank if you're not sure.</small><textarea id="tracks" placeholder="Automation Engineer&#10;Solutions Engineer"></textarea></label>
+<label>Your resume <small>Paste the text, or pick a .txt file.</small><textarea id="cv" rows="6" placeholder="Paste your resume here"></textarea></label>
+<input id="cvfile" type="file" accept=".txt,text/plain" aria-label="Resume text file">
+<fieldset><legend>1. What do you want more of? <small>Pick any.</small></legend><div class="chips" id="more"></div></fieldset>
+<label>2. Your best and worst job or project, and why?<textarea id="bw" rows="3" placeholder="Best: building the claims bot, because I owned it end to end. Worst: weekly status reports."></textarea></label>
+<label>3. What part of your work would you happily never do again?<input id="nope" placeholder="Cold calling; on-call nights"></label>
+<fieldset><legend>4. What matters most in a job? <small>Pick up to 2.</small></legend><div class="chips" id="val"></div></fieldset>
+<fieldset><legend>5. Next move</legend><div class="chips" id="move"></div></fieldset>
+<fieldset><legend>6. Where and how you work</legend><div class="chips" id="where"></div><div class="chips" id="trav" style="margin-top:8px"></div><div class="chips" style="margin-top:8px"><label><input type="checkbox" id="trade">I'd take less pay for remote</label></div></fieldset>
+<div class="two">
+<label>7. Industries you like<input id="ind" placeholder="Healthcare; fintech; sports"></label>
+<label>Deal-breakers<input id="deal" placeholder="No sales quota; no travel"></label>
+</div>
+<div id="sug" aria-live="polite"></div>
+</section>
+<h2 style="font-size:28px;margin-top:10px">Your profile</h2>
+<div class="two">
+<label>Name / sign-off<input id="name" placeholder="Jordan Rivera"></label>
+<label>Time zone<input id="tz" placeholder="America/Chicago"></label>
+</div>
+<label>Titles to skip<input id="skip" placeholder="Intern; Director"></label>
+<label>Locations <small>In order of preference. Say if remote counts.</small><input id="loc" placeholder="Austin, TX; Remote (US)"></label>
+<div class="two">
+<label>Minimum pay<input id="pay" placeholder="$110,000"></label>
+<label>New leads per day<input id="leads" type="number" min="1" max="25" value="10"></label>
+</div>
+<label>Base resume <small>Link to your resume as a Google Doc. You can add it later.</small><input id="resume" type="url" placeholder="https://docs.google.com/document/d/…"></label>
+<label>Never claim <small>Skills or titles the agent must never say you have.</small><input id="never" placeholder="Java; people management"></label>
+<div class="two">
+<label>Interview stories doc <small>Optional</small><input id="stories" type="url" placeholder="https://docs.google.com/…"></label>
+<label>Days before a follow-up<input id="days" type="number" min="2" max="30" value="7"></label>
+</div>
+</form>
+
+<section class="out" aria-live="polite">
+<h2>Your prompt</h2>
+<p id="miss"></p>
+<div class="bar"><button id="copy" type="button">Copy prompt</button><button id="reset" class="alt" type="button">Clear form</button><span id="msg"></span></div>
+<pre id="pv"></pre>
+</section>
+</div></main>
+
+<style>
+.how{background:var(--ink);color:var(--bg);padding:34px 0 40px}
+.how h2{font-size:clamp(26px,4vw,36px)}
+.how ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:0;margin:20px 0 0;list-style:none;counter-reset:s}
+.how li{counter-increment:s;border-top:3px solid var(--g);padding-top:12px}
+.how li::before{content:counter(s);display:block;font:700 34px "Space Grotesk",sans-serif;color:var(--g)}
+.how b{display:block;margin-bottom:4px}
+#dl{margin-top:24px;display:none}
+#dl a{display:inline-block;margin:6px 12px 0 0;color:var(--g);font-weight:600}
+footer{padding:18px 0 30px;font-size:13px;color:var(--mut)}
+</style>
+<section class="how"><div class="wrap">
+<h2>Run it in four steps</h2>
+<ol>
+<li><b>Connect your apps</b>In Claude, connect Gmail, Google Drive, Google Sheets and Google Docs.</li>
+<li><b>Create the task</b>Ask Claude to create a scheduled task named "Daily job search" for weekday mornings, and paste your prompt.</li>
+<li><b>Run it once</b>The first run builds your Job Search Tracker sheet and Tailored Resumes folder in your Drive and sends you the links.</li>
+<li><b>Use your daily page</b>Each morning, open your Job Search Daily page, apply where you like, and tap "I applied".</li>
+</ol>
+<div id="dl"><b>Downloads</b><br><a href="job-search-autopilot.skill">Claude skill (guided setup)</a><a href="job-search-tracker.xlsx">Blank tracker (.xlsx)</a><a href="prompt-template.txt">Prompt template</a></div>
+</div></section>
+<footer><div class="wrap">This page runs only in your browser. Nothing you type is sent or saved anywhere.</div></footer>
+
+<script type="text/plain" id="tpl">Run my daily job search update.
+
+MY PROFILE (used on the first run to fill in my tracker; after that, my tracker's "My profile" tab is the source of truth)
+{{PROFILE}}
+
+FIRST RUN ONLY: SET UP MY TRACKER
+If my Google Drive has no spreadsheet named "Job Search Tracker", create it in my Drive with these tabs and header rows:
+- "My profile": Field | Value. One row per line of MY PROFILE above, filled in.
+- "Applications": Date applied | Company | Job title | Applied via | Location | Pay | Status | Status date | Email | Notes | Contact | Contact LinkedIn | Cover letter | LinkedIn note (under 300 chars) | Follow-up message | Follow-up due | Follow-up status
+- "Leads": Company | Job title | Location | Tailored resume | Job posting | Applied? | Who to contact | Find them on LinkedIn | LinkedIn intro (under 300 characters) | Added | Applicants | Cover letter | Fit and gaps
+Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, create it. If my base resume link is blank, ask me to upload my resume to that folder as a Google Doc and paste the link into My profile, and skip step 5 until I do. Tell me the links to the tracker and the folder.
+On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
+
+PICK MY JOB TRACKS
+Read my base resume, "What I want", "Best and worst job or project" and "Never want to do again". On the first run, and on any run where Job tracks is blank, suggest 2-3 job tracks that fit all of them. Favor work like my best job or project, and avoid roles built around what I never want to do again or my deal-breakers. For each, give the titles to search, typical pay in my locations, why my resume fits, and the biggest gap. Base it only on what my resume actually shows. Put the suggestions at the top of my daily page. Search the suggested tracks until I fill in Job tracks, and mark those jobs "suggested track". If I did fill in Job tracks, search those; if my resume and answers point to a strong track I left out, mention it once on the page, and don't search it unless I add it. Use "What I want" when ranking jobs too: work setup, travel, what matters most to me and deal-breakers.
+
+RULES
+- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. Gmail is read only.
+- Only write to my tracker's Applications and Leads tabs (and My profile on the first run), create Google Docs in my Tailored Resumes folder, and publish my "Job Search Daily" page. Never delete a row and never overwrite anything I typed in the tracker.
+- Never invent experience, employers, dates, numbers, certifications or skills. Resumes, cover letters and messages may only reorder, trim and reword what's in my base resume, must respect "Never claim", and must never contain placeholder text like [Name] or [add metric].
+- Never invent a job, pay range, applicant count, contact or link. Open every posting and profile before using it. If something isn't confirmed, leave it blank or say "not confirmed".
+- If a site needs a sign-in or a form, skip it and list it under "Couldn't search".
+- All dates are YYYY-MM-DD in my time zone.
+
+1. UPDATE APPLICATIONS FROM GMAIL (last 3 days)
+- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the thread, Notes).
+- Rows I added from the daily page: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
+- Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
+- Mark "No response" on rows still "Applied" after 30 days with no reply.
+- A recruiter email that names no specific job: don't add it. Flag it on the page and tell me to ask which role before sending personal details.
+
+2. INTERVIEW REQUESTS
+For each new interview request: put it at the top of the page with a link to the email. If I gave an interview stories Doc, name the 2-3 stories that best fit the role. If someone at that company is waiting on a reply from me, draft one.
+
+3. FOLLOW-UPS (Applications columns K-Q)
+- For every row with Status "Applied" or "Viewed by employer" and an empty Contact: find the best person to contact (the person named in the posting, else the likely hiring manager, team lead or recruiter for that team). Open their LinkedIn profile to confirm the name, title and company, and say how sure you are, e.g. "leads this team; not confirmed as hiring manager". Fill Contact, Contact LinkedIn, Cover letter (link, if one was made), LinkedIn note (under 300 characters), Follow-up message (3-5 sentences plus my sign-off), Follow-up due (date applied + my "Days before a follow-up") and Follow-up status "Not sent". If nobody can be confirmed, say "No named contact found" with a LinkedIn people-search link, and leave the greeting as "Hi there".
+- Due today or overdue and still "Not sent": check the posting is still open, then list it on the page.
+- Status "Sent <date>" with no reply after the same number of days: write a short second nudge, set Follow-up status to "Sent <date>; nudge 2 due" and list it on the page. After a second nudge, stop.
+- Mark rows whose job was rejected or closed "Skip".
+
+4. FIND NEW JOBS
+Search jobs posted in the last 24-48 hours on LinkedIn (sort by most recent), Indeed, ZipRecruiter, Dice, Built In and the career pages of companies in my tracks. Search each track and each location, in my order of preference. Skip titles to skip, pay clearly under my minimum, places I didn't list, and any company + title already in Applications or Leads. Watch for staffing agencies reposting a job I already applied to (same title and details): list those as possible duplicates instead. Record how many people have applied, if the site shows it. Add up to my "New leads per day", best fits first. Mark the best one "Top pick" and any with under 10 applicants "Apply first".
+
+5. RESUME AND COVER LETTER FOR EACH NEW JOB
+In my Tailored Resumes folder, make (or reuse) a subfolder named today's date. Copy my base resume into it as "<Company> - <Job title> - Resume" and rewrite the summary and bullet order for the posting. Write a cover letter, "<Company> - <Job title> - Cover letter": 3-4 short paragraphs, specific to the posting, ending with my sign-off. Export each as a PDF and check it fits on one page; trim until it does.
+
+6. FILL IN THE LEAD
+Company, Job title, Location, Tailored resume, Job posting, Who to contact (as in step 3), Find them on LinkedIn, LinkedIn intro (under 300 characters), Added (today), Applicants, Cover letter, Fit and gaps (one or two sentences: why it fits, and the biggest gap or stretch).
+
+7. PUBLISH MY "JOB SEARCH DAILY" PAGE
+Publish a private Claude page titled "Job Search Daily". After the first run, update that same page every day so the link stays the same. It is clean, readable on a phone, and in this order:
+- A one-line headline (interviews and what's due first), then counts: new matches, follow-ups due, sites not searched.
+- Interview requests (step 2).
+- Follow-ups due today: each with the job, posting link, contact, cover letter link, the LinkedIn note, a Copy note button, a Copy follow-up message button, and "I sent it" and "Skip" buttons. Then follow-ups drafted today that aren't due yet.
+- Tracker changes from step 1, with email links.
+- New jobs, grouped by track, then by location: company, title, location, pay, posted date, applicants, fit and gaps, and links to the posting, resume and cover letter, plus the contact and LinkedIn intro. Each job has an "I applied" button.
+- Checked and skipped (with reasons), possible duplicates, couldn't search, and sources.
+The buttons use my Google Sheets connection from the page. "I applied" first checks Applications for the same company + title; if it's not there, it adds a row (today's date, company, title, site, location, pay, "Applied", and a note with the posting link) and sets that job's Leads "Applied?" to "Applied <date>". "I sent it" writes "Sent <date>" and "Skip" writes "Skip" into Follow-up status, after checking that row still holds the same company. If the page is opened outside Claude, the buttons say so instead of failing.
+
+8. TELL ME
+Send one short message: interviews first, then follow-ups due, the number of new jobs with the top pick, anything that needs me (an unconfirmed application, a recruiter with no named job, blank profile fields), and the link to the page.
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Doc link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["want","What I want"],["bw","Best and worst job or project"],["nope","Never want to do again"]];
+const need=["name","loc","pay","tz","resume"];
+const tpl=$("tpl").textContent.trim();
+const val=id=>id==="want"?want():$(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
+function build(){
+  const prof=F.map(([id,l])=>`- ${l}: ${val(id)}`).join("\n");
+  $("pv").textContent=tpl.replace("{{PROFILE}}",prof);
+  const m=need.filter(i=>!val(i)).map(i=>F.find(x=>x[0]===i)[1]);
+  const tr=val("tracks")?"":" With no jobs listed, the agent suggests some from your resume and answers.";
+  $("miss").textContent=(m.length?`Still to fill in: ${m.join(", ")}. Blanks are fine.`:"Profile complete. Copy it and paste it into a new scheduled task.")+tr;
+}
+const MORE=[["build","Building or fixing things"],["data","Analyzing data"],["create","Creating or designing"],["help","Helping, teaching or advising people"],["lead","Persuading or leading"],["org","Organizing processes and systems"]];
+const VAL=[["results","Seeing results"],["indep","Independence"],["up","Moving up"],["team","A great team"],["steady","Steady, supportive management"],["pay","Pay and good conditions"]];
+const MOVE=[["same","Same kind of role"],["up","A step up"],["change","A change of direction"]];
+const WHERE=[["remote","Remote"],["hybrid","Hybrid"],["onsite","On-site"]];
+const TRAV=[["none","No travel"],["some","Some travel"],["lots","Lots of travel is fine"]];
+const chip=(box,name,arr,type)=>{$(box).innerHTML=arr.map(([v,l])=>`<label><input type="${type}" name="${name}" value="${v}">${l}</label>`).join("")};
+chip("more","more",MORE,"checkbox");chip("val","val",VAL,"checkbox");chip("move","move",MOVE,"radio");chip("where","where",WHERE,"checkbox");chip("trav","trav",TRAV,"radio");
+// [title, interest areas, keywords]
+const ROLES=[
+["Software Engineer",["build"],"python,java,javascript,typescript,react,node,api,backend,frontend,software,developer,engineer,git,c#,.net,sql,code,coding"],
+["Automation / RPA Developer",["build","org"],"uipath,automation anywhere,blue prism,power automate,rpa,bot,workflow,orchestrator,alteryx,process automation,automation"],
+["Data Analyst",["data"],"sql,excel,tableau,power bi,dashboard,reporting,analysis,analytics,kpi,pivot,data"],
+["Data Engineer",["build","data"],"etl,pipeline,spark,airflow,snowflake,databricks,dbt,warehouse,python,sql,aws"],
+["Business Intelligence Developer",["data","create"],"power bi,tableau,looker,dax,ssrs,reporting,dashboard,warehouse"],
+["DevOps / Cloud Engineer",["build","org"],"aws,azure,gcp,kubernetes,docker,terraform,ci/cd,jenkins,linux,cloud,infrastructure,on-call"],
+["QA / Test Automation Engineer",["build","org"],"qa,testing,selenium,cypress,test automation,regression,quality,playwright"],
+["IT Support / Systems Administrator",["help","build"],"help desk,support,active directory,windows,networking,ticket,servicenow,troubleshooting,administrator,on-call"],
+["Solutions Engineer",["help","lead","build"],"demo,pre-sales,solution,poc,proof of concept,client,technical,discovery,integration,customer"],
+["Sales Engineer",["lead","help"],"pre-sales,demo,rfp,quota,pipeline,technical sales,sales"],
+["Forward Deployed Engineer",["build","help"],"client,deployment,implementation,python,api,integration,onsite,prototype,travel"],
+["Implementation Consultant",["help","org"],"implementation,onboarding,configuration,rollout,client,go-live,consultant,training,travel"],
+["Technical Account Manager",["help","org"],"account,technical,escalation,customer,support,enterprise,renewal,adoption"],
+["Customer Success Manager",["help"],"customer success,onboarding,retention,renewal,adoption,churn,nps,relationship,customer"],
+["Product Manager",["lead","create"],"roadmap,product,requirements,stakeholder,user stories,backlog,agile,launch,prioritize"],
+["Project Manager",["lead","org"],"project,manager,timeline,budget,stakeholder,pmp,scrum,deliver,schedule,risk,status reports"],
+["Technical Program Manager",["lead","org"],"program,cross-functional,roadmap,engineering,delivery,dependencies"],
+["Engineering Manager",["lead","build"],"managed,team,hiring,mentored,direct reports,engineering,lead,manager"],
+["Operations Analyst",["data","org"],"operations,process improvement,efficiency,lean,six sigma,metrics,workflow,process"],
+["Financial Analyst",["data"],"financial modeling,forecast,budget,variance,fp&a,excel,valuation,accounting,finance"],
+["Account Executive",["lead"],"quota,closed,revenue,pipeline,prospecting,crm,salesforce,deals,sales,cold calling"],
+["Marketing Operations Specialist",["org","data"],"hubspot,marketo,campaign,marketing automation,crm,email,seo,marketing"],
+["UX / Product Designer",["create","help"],"figma,ux,ui,wireframe,prototype,user research,design,designer"],
+["Technical Writer",["create","help"],"documentation,technical writing,writer,docs,manuals,knowledge base,sop"],
+["Trainer / Enablement Specialist",["help","create"],"training,trainer,enablement,workshops,curriculum,teaching,onboarding"],
+["Recruiter",["help","lead"],"recruiting,recruiter,sourcing,candidates,hiring,interviews,talent"]];
+const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(e=>e.value);
+const lab=(arr,vs)=>vs.map(v=>arr.find(x=>x[0]===v)[1].toLowerCase());
+function want(){
+  const bits=[],m=lab(MORE,picked("more")),v=lab(VAL,picked("val")),mv=picked("move")[0],w=lab(WHERE,picked("where")),tv=picked("trav")[0];
+  if(m.length)bits.push("more of: "+m.join(" + "));
+  if(v.length)bits.push("matters most: "+v.join(" + "));
+  if(mv)bits.push("next move: "+lab(MOVE,[mv])[0]);
+  if(w.length)bits.push("work setup: "+w.join(" or "));
+  if(tv)bits.push(lab(TRAV,[tv])[0]);
+  if($("trade").checked)bits.push("would take less pay for remote");
+  if($("ind").value.trim())bits.push("industries: "+$("ind").value.trim());
+  if($("deal").value.trim())bits.push("deal-breakers: "+$("deal").value.trim());
+  return bits.join("; ");
+}
+function years(cv){
+  const now=new Date().getFullYear();let lo=9999,hi=0;
+  for(const r of cv.matchAll(/\b((?:19|20)\d\d)\s*(?:-|–|—|to)\s*((?:19|20)\d\d|present|current|now)\b/gi)){const a=+r[1],b=/\d/.test(r[2])?+r[2]:now;if(a<=b&&b<=now){lo=Math.min(lo,a);hi=Math.max(hi,b)}}
+  return hi?hi-lo:null;
+}
+const esc=x=>x.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const norm=s=>" "+s.toLowerCase().replace(/[^a-z0-9#+&/.\-]+/g," ")+" ";
+const STOP=new Set(["and","or","the","of","a","manager","engineer","developer","analyst","consultant","specialist","administrator","specialist","senior","lead","junior","i","ii","iii"]);
+function suggest(){
+  const cv=norm($("cv").value),bw=norm($("bw").value),nope=norm($("nope").value+" "+$("deal").value),jobs=norm($("tracks").value);
+  const m=picked("more"),mv=picked("move")[0],tv=picked("trav")[0];
+  if(cv.trim().length<40&&!m.length&&jobs.trim().length<3){$("sug").textContent="";return}
+  const have=$("tracks").value.toLowerCase().split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const sc=ROLES.map(([t,cats,kw])=>{
+    const k=kw.split(","),hits=[...new Set(k.filter(w=>cv.includes(" "+w)))];
+    let s=Math.min(hits.length,6)*(mv==="change"?1:2)+cats.filter(c=>m.includes(c)).length*4;
+    s+=Math.min(k.filter(w=>bw.includes(" "+w)).length,3)*2;
+    if(k.some(w=>nope.includes(" "+w)))s-=6;
+    if(tv==="none"&&k.includes("travel"))s-=3;
+    const near=t.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>2&&!STOP.has(w)).some(w=>jobs.includes(" "+w));
+    if(near)s+=4;
+    return {t,s,hits:hits.slice(0,4),near};
+  }).filter(r=>r.s>0&&!have.includes(r.t.toLowerCase())).sort((a,b)=>b.s-a.s).slice(0,4);
+  const y=years($("cv").value);
+  const lvl=y==null?"":`<p class="lvl">Your resume spans about ${y} year${y===1?"":"s"}${mv==="up"?", so look at senior or lead versions of these titles.":y>=6?", so senior titles are worth searching.":"."}</p>`;
+  const why=r=>[r.near?"Close to a job you listed":"",r.hits.length?"Your resume mentions "+r.hits.join(", "):"",!r.near&&!r.hits.length?"Fits what you want more of":""].filter(Boolean).join(". ");
+  const out=sc.length?`<b>${have.length?"Also worth a look":"Starter tracks"}</b>${lvl}`+sc.map(r=>`<div class="card"><b>${esc(r.t)}</b><button type="button" class="alt" data-t="${esc(r.t)}">Add</button><p>${esc(why(r))}</p></div>`).join("")+`<p class="lvl">These are a starting point. On its first run the agent reads your full resume and answers, checks pay where you live and refines them.</p>`:"<p class='lvl'>No clear match yet. Add more of your resume or pick what you want more of.</p>";
+  if($("sug").innerHTML!==out)$("sug").innerHTML=out;
+}
+$("val").addEventListener("change",e=>{const c=picked("val");if(c.length>2)e.target.checked=false});
+$("sug").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;const ta=$("tracks");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+b.dataset.t;build();suggest()});
+$("cvfile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{$("cv").value=await f.text();suggest();build()}catch(x){}});
+$("f").addEventListener("input",()=>{build();suggest()});
+$("f").addEventListener("change",()=>{build();suggest()});
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("pv").textContent);$("msg").textContent="Copied."}
+  catch(e){const r=document.createRange();r.selectNodeContents($("pv"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("msg").textContent="Selected. Copy it with your keyboard or long-press."}
+});
+$("reset").addEventListener("click",()=>{$("f").reset();build();suggest();$("msg").textContent=""});
+if(/github\.io$/.test(location.hostname))$("dl").style.display="block";
+build();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script data-goatcounter="https://23aatrain.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
