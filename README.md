@@ -19,6 +19,6 @@ Open the setup page: https://aidanrslong.github.io/job-search-autopilot-test/
 Then open http://localhost:8000. Or just double-click index.html.
 
 ## You need
-Claude, ChatGPT or Meta Muse. Scheduling is optional: pick "I'll run it myself" on the setup page if you can't schedule tasks. For Claude: plus Google Drive, Google Sheets and Google Docs connected in Claude.
+Claude, ChatGPT or Meta Muse. Scheduling is optional: pick "I'll run it myself" on the setup page if you can't schedule tasks. Connect Google Drive (plus Google Sheets and Google Docs in Claude) so it can keep your tracker and tailored resumes.
 
-Email: connect Gmail or Outlook (through the Microsoft 365 connector) so the agent can log applications and replies.
+Email: connect Gmail or Outlook (in Claude, through the Microsoft 365 connector) so the agent can log applications and replies.
