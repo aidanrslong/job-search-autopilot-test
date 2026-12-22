@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Job search autopilot setup</title>
-<meta name="claude:search" content="A setup page for a daily job search agent. You list jobs you are interested in, paste your resume and answer seven questions to get more suggested job titles, then fill in a short profile (locations, minimum pay, resume link) and the page builds a ready-to-paste prompt for a Claude scheduled task that tracks applications, finds new jobs and drafts tailored resumes. Clean white page with a green band, form on one side and a live prompt preview on the other. Also called a prompt builder or job hunt agent wizard.">
+<meta name="claude:search" content="A setup page for a daily job search agent that works with Gmail, Outlook and other email. You list jobs you are interested in and paste your resume to get suggested roles with short reasons, then fill in a short profile (locations, minimum pay, resume link) and the page builds a ready-to-paste prompt for a Claude scheduled task that tracks applications, finds new jobs and drafts tailored resumes. Clean white page with a green band, form on one side and a live prompt preview on the other. Also called a prompt builder or job hunt agent wizard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ header p{max-width:62ch;margin:14px 0 0;font-size:17px}
 </style>
 <header><div class="wrap">
 <h1>Set up your own job search agent</h1>
-<p>Fill in your profile and get a prompt for a Claude scheduled task. Each weekday it tracks your applications from Gmail, finds new jobs, tailors your resume and cover letter, and drafts follow-ups. Everything stays in your own Google account.</p>
+<p>Fill in your profile and get a prompt for a Claude scheduled task. Each weekday it tracks your applications from your email, finds new jobs, tailors your resume and cover letter, and drafts follow-ups. Everything stays in your own accounts.</p>
 <ul class="steps"><li>Never applies or sends for you</li><li>Builds your tracker on the first run</li><li>Your data never touches this page</li></ul>
 </div></header>
 
@@ -70,21 +70,11 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <form id="f" autocomplete="off">
 <section class="find">
 <h2 style="font-size:28px">What should you look for?</h2>
-<p class="sub">Add the jobs you already have in mind, then paste your resume and answer a few questions to get more ideas. It all happens in this page; nothing is uploaded.</p>
+<p class="sub">Add the jobs you already have in mind and paste your resume. You'll get suggested roles that fit, with a short reason for each. It all happens in this page; nothing is uploaded.</p>
 <label>Jobs you're interested in <small>One per line, best first. Leave blank if you're not sure.</small><textarea id="tracks" placeholder="Automation Engineer&#10;Solutions Engineer"></textarea></label>
 <label>Your resume <small>Paste the text, or pick a .txt file. The agent tailors this for each job.</small><textarea id="cv" rows="6" placeholder="Paste your resume here"></textarea></label>
 <input id="cvfile" type="file" accept=".txt,text/plain" aria-label="Resume text file">
 <label>Already have it as a Google Doc? <small>Optional. Paste the link and the agent uses that copy. If you leave it blank, the agent saves the text above as a Google Doc for you.</small><input id="resume" type="url" placeholder="https://docs.google.com/document/d/…"></label>
-<fieldset><legend>1. What do you want more of? <small>Pick any.</small></legend><div class="chips" id="more"></div></fieldset>
-<label>2. Your best and worst job or project, and why?<textarea id="bw" rows="3" placeholder="Best: building the claims bot, because I owned it end to end. Worst: weekly status reports."></textarea></label>
-<label>3. What part of your work would you happily never do again?<input id="nope" placeholder="Cold calling; on-call nights"></label>
-<fieldset><legend>4. What matters most in a job? <small>Pick up to 2.</small></legend><div class="chips" id="val"></div></fieldset>
-<fieldset><legend>5. Next move</legend><div class="chips" id="move"></div></fieldset>
-<fieldset><legend>6. Where and how you work</legend><div class="chips" id="where"></div><div class="chips" id="trav" style="margin-top:8px"></div><div class="chips" style="margin-top:8px"><label><input type="checkbox" id="trade">I'd take less pay for remote</label></div></fieldset>
-<div class="two">
-<label>7. Industries you like<input id="ind" placeholder="Healthcare; fintech; sports"></label>
-<label>Deal-breakers<input id="deal" placeholder="No sales quota; no travel"></label>
-</div>
 <div id="sug" aria-live="polite"></div>
 </section>
 <h2 style="font-size:28px;margin-top:10px">Your profile</h2>
@@ -92,6 +82,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;margi
 <label>Name / sign-off<input id="name" placeholder="Jordan Rivera"></label>
 <label>Time zone<input id="tz" placeholder="America/Chicago"></label>
 </div>
+<label>Your email <small>The agent reads it to log applications and replies. With no connector, it skips email and uses your "I applied" taps instead.</small><select id="mail"><option value="Gmail">Gmail</option><option value="Outlook (Microsoft 365 connector)">Outlook / Microsoft 365</option><option value="Fastmail">Fastmail</option><option value="Zoho Mail">Zoho Mail</option><option value="None">Yahoo, iCloud, AOL or other (no connector)</option></select></label>
+<p id="mailnote" class="sub" style="display:none;font-size:14px">Tip: to get email tracking anyway, forward job-related mail to a Gmail or Outlook address and pick that one.</p>
 <label>Titles to skip<input id="skip" placeholder="Intern; Director"></label>
 <label>Locations <small>In order of preference. Say if remote counts.</small><input id="loc" placeholder="Austin, TX; Remote (US)"></label>
 <div class="two">
@@ -127,7 +119,7 @@ footer{padding:18px 0 30px;font-size:13px;color:var(--mut)}
 <section class="how"><div class="wrap">
 <h2>Run it in four steps</h2>
 <ol>
-<li><b>Connect your apps</b>In Claude, connect Gmail, Google Drive, Google Sheets and Google Docs.</li>
+<li><b>Connect your apps</b>In Claude, connect Google Drive, Google Sheets and Google Docs, plus your email if it has a connector (Gmail, Outlook through Microsoft 365, Fastmail or Zoho Mail).</li>
 <li><b>Create the task</b>Ask Claude to create a scheduled task named "Daily job search" for weekday mornings, and paste your prompt.</li>
 <li><b>Run it once</b>The first run builds your Job Search Tracker sheet and Tailored Resumes folder in your Drive and sends you the links.</li>
 <li><b>Use your daily page</b>Each morning, open your Job Search Daily page, apply where you like, and tap "I applied".</li>
@@ -150,18 +142,19 @@ Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, cre
 On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
 
 PICK MY JOB TRACKS
-Read my base resume, "What I want", "Best and worst job or project" and "Never want to do again". On the first run, and on any run where Job tracks is blank, suggest 2-3 job tracks that fit all of them. Favor work like my best job or project, and avoid roles built around what I never want to do again or my deal-breakers. For each, give the titles to search, typical pay in my locations, why my resume fits, and the biggest gap. Base it only on what my resume actually shows. Put the suggestions at the top of my daily page. Search the suggested tracks until I fill in Job tracks, and mark those jobs "suggested track". If I did fill in Job tracks, search those; if my resume and answers point to a strong track I left out, mention it once on the page, and don't search it unless I add it. Use "What I want" when ranking jobs too: work setup, travel, what matters most to me and deal-breakers.
+Read my base resume and my Job tracks. On the first run, and on any run where Job tracks is blank, suggest 2-3 job tracks that fit my resume. For each, give the titles to search, a one-line explanation of why it fits (naming the skills, tools or results from my resume that match), typical pay in my locations, and the biggest gap. Base it only on what my resume actually shows. Put the suggestions at the top of my daily page. Search the suggested tracks until I fill in Job tracks, and mark those jobs "suggested track". If I did fill in Job tracks, search those; if my resume points to a strong track I left out, mention it once on the page with a one-line reason, and don't search it unless I add it.
 
 RULES
-- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. Gmail is read only.
+- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. My email is read only.
 - Only write to my tracker's Applications and Leads tabs (and My profile on the first run), create Google Docs in my Tailored Resumes folder, and publish my "Job Search Daily" page. Never delete a row and never overwrite anything I typed in the tracker.
 - Never invent experience, employers, dates, numbers, certifications or skills. Resumes, cover letters and messages may only reorder, trim and reword what's in my base resume, must respect "Never claim", and must never contain placeholder text like [Name] or [add metric].
 - Never invent a job, pay range, applicant count, contact or link. Open every posting and profile before using it. If something isn't confirmed, leave it blank or say "not confirmed".
 - If a site needs a sign-in or a form, skip it and list it under "Couldn't search".
 - All dates are YYYY-MM-DD in my time zone.
 
-1. UPDATE APPLICATIONS FROM GMAIL (last 3 days)
-- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the thread, Notes).
+1. UPDATE APPLICATIONS FROM MY EMAIL (last 3 days)
+Read my inbox through the Claude connector for the Email in My profile (for example Gmail, Outlook through Microsoft 365, Fastmail or Zoho Mail). If that email isn't connected, or My profile says "None", skip the email parts of steps 1 and 2: use the rows I add with the "I applied" button and any statuses I type into the tracker, still mark "No response" after 30 days, and on the first run only, tell me which connector would let you read my email.
+- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the message, Notes).
 - Rows I added from the daily page: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
 - Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
 - Mark "No response" on rows still "Applied" after 30 days with no reply.
@@ -201,69 +194,49 @@ Send one short message: interviews first, then follow-ups due, the number of new
 <script>
 {
 const $=i=>document.getElementById(i);
-const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Doc link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["want","What I want"],["bw","Best and worst job or project"],["nope","Never want to do again"]];
+const F=[["name","Name / sign-off"],["tracks","Job tracks"],["skip","Titles to skip"],["loc","Locations"],["pay","Minimum pay"],["resume","Base resume (Google Doc link)"],["never","Never claim"],["stories","Interview stories doc (optional)"],["days","Days before a follow-up"],["leads","New leads per day"],["tz","Time zone"],["mail","Email"]];
 const need=["name","loc","pay","tz"];
 const tpl=$("tpl").textContent.trim();
-const val=id=>id==="want"?want():$(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
+const val=id=>$(id).value.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean).join("; ");
 function build(){
+  $("mailnote").style.display=$("mail").value==="None"?"block":"none";
   const prof=F.map(([id,l])=>`- ${l}: ${val(id)}`).join("\n");
   const cvt=$("cv").value.trim(),link=$("resume").value.trim();
   const rt=cvt&&!link?`\n\nMY RESUME (pasted; only used until it's saved as my "Base resume" Google Doc)\n${cvt}`:"";
   $("pv").textContent=tpl.replace("{{PROFILE}}",()=>prof+rt);
   const m=need.filter(i=>!val(i)).map(i=>F.find(x=>x[0]===i)[1]);
   if(!cvt&&!link)m.push("Your resume");
-  const tr=val("tracks")?"":" With no jobs listed, the agent suggests some from your resume and answers.";
+  const tr=val("tracks")?"":" With no jobs listed, the agent suggests some from your resume.";
   $("miss").textContent=(m.length?`Still to fill in: ${m.join(", ")}. Blanks are fine.`:"Profile complete. Copy it and paste it into a new scheduled task.")+tr;
 }
-const MORE=[["build","Building or fixing things"],["data","Analyzing data"],["create","Creating or designing"],["help","Helping, teaching or advising people"],["lead","Persuading or leading"],["org","Organizing processes and systems"]];
-const VAL=[["results","Seeing results"],["indep","Independence"],["up","Moving up"],["team","A great team"],["steady","Steady, supportive management"],["pay","Pay and good conditions"]];
-const MOVE=[["same","Same kind of role"],["up","A step up"],["change","A change of direction"]];
-const WHERE=[["remote","Remote"],["hybrid","Hybrid"],["onsite","On-site"]];
-const TRAV=[["none","No travel"],["some","Some travel"],["lots","Lots of travel is fine"]];
-const chip=(box,name,arr,type)=>{$(box).innerHTML=arr.map(([v,l])=>`<label><input type="${type}" name="${name}" value="${v}">${l}</label>`).join("")};
-chip("more","more",MORE,"checkbox");chip("val","val",VAL,"checkbox");chip("move","move",MOVE,"radio");chip("where","where",WHERE,"checkbox");chip("trav","trav",TRAV,"radio");
-// [title, interest areas, keywords]
+// [title, what the job is, keywords]
 const ROLES=[
-["Software Engineer",["build"],"python,java,javascript,typescript,react,node,api,backend,frontend,software,developer,engineer,git,c#,.net,sql,code,coding"],
-["Automation / RPA Developer",["build","org"],"uipath,automation anywhere,blue prism,power automate,rpa,bot,workflow,orchestrator,alteryx,process automation,automation"],
-["Data Analyst",["data"],"sql,excel,tableau,power bi,dashboard,reporting,analysis,analytics,kpi,pivot,data"],
-["Data Engineer",["build","data"],"etl,pipeline,spark,airflow,snowflake,databricks,dbt,warehouse,python,sql,aws"],
-["Business Intelligence Developer",["data","create"],"power bi,tableau,looker,dax,ssrs,reporting,dashboard,warehouse"],
-["DevOps / Cloud Engineer",["build","org"],"aws,azure,gcp,kubernetes,docker,terraform,ci/cd,jenkins,linux,cloud,infrastructure,on-call"],
-["QA / Test Automation Engineer",["build","org"],"qa,testing,selenium,cypress,test automation,regression,quality,playwright"],
-["IT Support / Systems Administrator",["help","build"],"help desk,support,active directory,windows,networking,ticket,servicenow,troubleshooting,administrator,on-call"],
-["Solutions Engineer",["help","lead","build"],"demo,pre-sales,solution,poc,proof of concept,client,technical,discovery,integration,customer"],
-["Sales Engineer",["lead","help"],"pre-sales,demo,rfp,quota,pipeline,technical sales,sales"],
-["Forward Deployed Engineer",["build","help"],"client,deployment,implementation,python,api,integration,onsite,prototype,travel"],
-["Implementation Consultant",["help","org"],"implementation,onboarding,configuration,rollout,client,go-live,consultant,training,travel"],
-["Technical Account Manager",["help","org"],"account,technical,escalation,customer,support,enterprise,renewal,adoption"],
-["Customer Success Manager",["help"],"customer success,onboarding,retention,renewal,adoption,churn,nps,relationship,customer"],
-["Product Manager",["lead","create"],"roadmap,product,requirements,stakeholder,user stories,backlog,agile,launch,prioritize"],
-["Project Manager",["lead","org"],"project,manager,timeline,budget,stakeholder,pmp,scrum,deliver,schedule,risk,status reports"],
-["Technical Program Manager",["lead","org"],"program,cross-functional,roadmap,engineering,delivery,dependencies"],
-["Engineering Manager",["lead","build"],"managed,team,hiring,mentored,direct reports,engineering,lead,manager"],
-["Operations Analyst",["data","org"],"operations,process improvement,efficiency,lean,six sigma,metrics,workflow,process"],
-["Financial Analyst",["data"],"financial modeling,forecast,budget,variance,fp&a,excel,valuation,accounting,finance"],
-["Account Executive",["lead"],"quota,closed,revenue,pipeline,prospecting,crm,salesforce,deals,sales,cold calling"],
-["Marketing Operations Specialist",["org","data"],"hubspot,marketo,campaign,marketing automation,crm,email,seo,marketing"],
-["UX / Product Designer",["create","help"],"figma,ux,ui,wireframe,prototype,user research,design,designer"],
-["Technical Writer",["create","help"],"documentation,technical writing,writer,docs,manuals,knowledge base,sop"],
-["Trainer / Enablement Specialist",["help","create"],"training,trainer,enablement,workshops,curriculum,teaching,onboarding"],
-["Recruiter",["help","lead"],"recruiting,recruiter,sourcing,candidates,hiring,interviews,talent"]];
-const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(e=>e.value);
-const lab=(arr,vs)=>vs.map(v=>arr.find(x=>x[0]===v)[1].toLowerCase());
-function want(){
-  const bits=[],m=lab(MORE,picked("more")),v=lab(VAL,picked("val")),mv=picked("move")[0],w=lab(WHERE,picked("where")),tv=picked("trav")[0];
-  if(m.length)bits.push("more of: "+m.join(" + "));
-  if(v.length)bits.push("matters most: "+v.join(" + "));
-  if(mv)bits.push("next move: "+lab(MOVE,[mv])[0]);
-  if(w.length)bits.push("work setup: "+w.join(" or "));
-  if(tv)bits.push(lab(TRAV,[tv])[0]);
-  if($("trade").checked)bits.push("would take less pay for remote");
-  if($("ind").value.trim())bits.push("industries: "+$("ind").value.trim());
-  if($("deal").value.trim())bits.push("deal-breakers: "+$("deal").value.trim());
-  return bits.join("; ");
-}
+["Software Engineer","Builds and maintains applications and APIs.","python,java,javascript,typescript,react,node,api,backend,frontend,software,developer,git,c#,.net,sql,code"],
+["Automation / RPA Developer","Builds bots and workflows that take repetitive work off people's plates.","uipath,automation anywhere,blue prism,power automate,rpa,bot,bots,workflow,orchestrator,alteryx,process automation"],
+["AI / Agentic Automation Engineer","Builds AI agents and LLM-powered workflows on top of business systems.","ai,agent,agents,agentic,llm,gpt,claude,openai,prompt,machine learning,document understanding,computer vision,genai"],
+["Data Analyst","Turns data into reports, dashboards and answers for the business.","sql,excel,tableau,power bi,dashboard,dashboards,reporting,analysis,analytics,kpi,pivot"],
+["Data Engineer","Builds the pipelines and warehouses that data teams rely on.","etl,pipeline,pipelines,spark,airflow,snowflake,databricks,dbt,warehouse,python,sql,aws"],
+["Business Intelligence Developer","Designs the data models and dashboards leaders use to run the business.","power bi,tableau,looker,dax,ssrs,reporting,dashboard,dashboards,warehouse"],
+["DevOps / Cloud Engineer","Runs the cloud infrastructure and deployment pipelines.","aws,azure,gcp,kubernetes,docker,terraform,ci/cd,jenkins,linux,cloud,infrastructure"],
+["QA / Test Automation Engineer","Writes automated tests that catch bugs before release.","qa,testing,selenium,cypress,test automation,regression,quality,playwright"],
+["IT Support / Systems Administrator","Keeps users, devices and internal systems running.","help desk,support,active directory,windows,networking,ticket,tickets,servicenow,troubleshooting,administrator"],
+["Solutions Engineer","Shows customers how a product solves their problem: discovery, demos and proofs of concept.","demo,demos,pre-sales,solution,solutions,poc,proof of concept,client,clients,discovery,integration,workshops"],
+["Forward Deployed Engineer","Builds and deploys the product inside customers' environments, hands-on with their data and systems.","client,clients,deployment,implementation,python,api,integration,onsite,prototype,customer"],
+["Implementation Consultant","Configures and rolls out software for new customers through go-live.","implementation,onboarding,configuration,rollout,client,clients,go-live,consultant,training,deployment"],
+["Technical Account Manager","The technical point person for key customers after the sale.","account,accounts,technical,escalation,escalations,customer,customers,support,enterprise,renewal,adoption"],
+["Customer Success Manager","Helps customers get value from a product so they stay and grow.","customer success,onboarding,retention,renewal,adoption,churn,nps,relationship,customers"],
+["Product Manager","Decides what gets built and why, working with engineering and customers.","roadmap,product,requirements,stakeholder,stakeholders,user stories,backlog,agile,launch,prioritize"],
+["Project Manager","Keeps projects on time and on budget across teams.","project,projects,timeline,budget,stakeholder,stakeholders,pmp,scrum,deliver,delivered,schedule,risk"],
+["Technical Program Manager","Coordinates large technical efforts across several teams.","program,cross-functional,roadmap,engineering,delivery,dependencies"],
+["Engineering Manager","Leads a team of engineers: hiring, coaching and delivery.","managed,team,hiring,mentored,mentoring,direct reports,engineering,led"],
+["Operations Analyst","Finds and fixes inefficiencies in how the business runs.","operations,process improvement,efficiency,lean,six sigma,metrics,workflow,process"],
+["Financial Analyst","Builds forecasts, budgets and models for finance teams.","financial modeling,forecast,forecasting,budget,variance,fp&a,excel,valuation,accounting,finance"],
+["Account Executive","Sells the product and owns a revenue quota.","quota,closed,revenue,pipeline,prospecting,crm,salesforce,deals,sales"],
+["Marketing Operations Specialist","Runs the systems and data behind marketing campaigns.","hubspot,marketo,campaign,campaigns,marketing automation,crm,email,seo,marketing"],
+["UX / Product Designer","Designs how a product looks and works for its users.","figma,ux,ui,wireframe,wireframes,prototype,user research,design"],
+["Technical Writer","Writes the documentation, guides and SOPs people learn a product from.","documentation,technical writing,docs,manuals,knowledge base,sop,sops,pdd,sdd"],
+["Trainer / Enablement Specialist","Teaches customers or employees how to use a product or process.","training,trainer,enablement,workshops,curriculum,teaching,onboarding"],
+["Recruiter","Finds and hires people for open roles.","recruiting,recruiter,sourcing,candidates,hiring,interviews,talent"]];
 function years(cv){
   const now=new Date().getFullYear();let lo=9999,hi=0;
   for(const r of cv.matchAll(/\b((?:19|20)\d\d)\s*(?:-|–|—|to)\s*((?:19|20)\d\d|present|current|now)\b/gi)){const a=+r[1],b=/\d/.test(r[2])?+r[2]:now;if(a<=b&&b<=now){lo=Math.min(lo,a);hi=Math.max(hi,b)}}
@@ -271,29 +244,27 @@ function years(cv){
 }
 const esc=x=>x.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const norm=s=>" "+s.toLowerCase().replace(/[^a-z0-9#+&/.\-]+/g," ")+" ";
-const STOP=new Set(["and","or","the","of","a","manager","engineer","developer","analyst","consultant","specialist","administrator","specialist","senior","lead","junior","i","ii","iii"]);
+const STOP=new Set(["and","or","the","of","a","manager","engineer","developer","analyst","consultant","specialist","administrator","senior","lead","junior","i","ii","iii"]);
+const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a.at(-1);
 function suggest(){
-  const cv=norm($("cv").value),bw=norm($("bw").value),nope=norm($("nope").value+" "+$("deal").value),jobs=norm($("tracks").value);
-  const m=picked("more"),mv=picked("move")[0],tv=picked("trav")[0];
-  if(cv.trim().length<40&&!m.length&&jobs.trim().length<3){$("sug").textContent="";return}
-  const have=$("tracks").value.toLowerCase().split(/\n+/).map(s=>s.trim()).filter(Boolean);
-  const sc=ROLES.map(([t,cats,kw])=>{
+  const cv=norm($("cv").value),jobsRaw=$("tracks").value.split(/\n+/).map(s=>s.trim()).filter(Boolean),jobs=norm(jobsRaw.join(" "));
+  if(cv.trim().length<40&&jobs.trim().length<3){$("sug").textContent="";return}
+  const have=jobsRaw.map(s=>s.toLowerCase());
+  const sc=ROLES.map(([t,d,kw])=>{
     const k=kw.split(","),hits=[...new Set(k.filter(w=>cv.includes(" "+w)))];
-    let s=Math.min(hits.length,6)*(mv==="change"?1:2)+cats.filter(c=>m.includes(c)).length*4;
-    s+=Math.min(k.filter(w=>bw.includes(" "+w)).length,3)*2;
-    if(k.some(w=>nope.includes(" "+w)))s-=6;
-    if(tv==="none"&&k.includes("travel"))s-=3;
-    const near=t.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>2&&!STOP.has(w)).some(w=>jobs.includes(" "+w));
-    if(near)s+=4;
-    return {t,s,hits:hits.slice(0,4),near};
-  }).filter(r=>r.s>0&&!have.includes(r.t.toLowerCase())).sort((a,b)=>b.s-a.s).slice(0,4);
+    const words=t.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>2&&!STOP.has(w));
+    const near=jobsRaw.find(j=>words.some(w=>norm(j).includes(" "+w)));
+    const s=Math.min(hits.length,6)*2+(near?4:0);
+    const raw=$("cv").value,uniq=hits.filter(w=>!hits.includes(w.replace(/s$/,""))||!w.endsWith("s")||w.replace(/s$/,"")===w);
+    const shown=uniq.map(w=>{const m=raw.match(new RegExp("(^|[^A-Za-z])("+w.replace(/[.*+?^${}()|[\]\\/]/g,"\\$&")+")(?![A-Za-z])","i"));return m?m[2]:w});
+    return {t,d,s,hits:[...new Set(shown)].slice(0,4),near};
+  }).filter(r=>r.s>=4&&!have.includes(r.t.toLowerCase())).sort((a,b)=>b.s-a.s).slice(0,5);
   const y=years($("cv").value);
-  const lvl=y==null?"":`<p class="lvl">Your resume spans about ${y} year${y===1?"":"s"}${mv==="up"?", so look at senior or lead versions of these titles.":y>=6?", so senior titles are worth searching.":"."}</p>`;
-  const why=r=>[r.near?"Close to a job you listed":"",r.hits.length?"Your resume mentions "+r.hits.join(", "):"",!r.near&&!r.hits.length?"Fits what you want more of":""].filter(Boolean).join(". ");
-  const out=sc.length?`<b>${have.length?"Also worth a look":"Starter tracks"}</b>${lvl}`+sc.map(r=>`<div class="card"><b>${esc(r.t)}</b><button type="button" class="alt" data-t="${esc(r.t)}">Add</button><p>${esc(why(r))}</p></div>`).join("")+`<p class="lvl">These are a starting point. On its first run the agent reads your full resume and answers, checks pay where you live and refines them.</p>`:"<p class='lvl'>No clear match yet. Add more of your resume or pick what you want more of.</p>";
+  const lvl=y==null?"":`<p class="lvl">Your resume spans about ${y} year${y===1?"":"s"}${y>=6?", so senior titles are worth searching.":y>=3?", so mid-level titles fit.":"."}</p>`;
+  const why=r=>{const p=[];if(r.hits.length)p.push(`Your resume shows ${list(r.hits)}.`);if(r.near)p.push(`Close to ${r.near}, which you listed.`);return p.join(" ")};
+  const out=sc.length?`<b>${have.length?"Also worth a look":"Roles that fit your resume"}</b>${lvl}`+sc.map(r=>`<div class="card"><b>${esc(r.t)}</b><button type="button" class="alt" data-t="${esc(r.t)}">Add</button><p>${esc(r.d)} ${esc(why(r))}</p></div>`).join("")+`<p class="lvl">These are a starting point. On its first run the agent reads your full resume, checks pay where you live and suggests more if it sees a fit.</p>`:"<p class='lvl'>No clear match yet. Paste more of your resume.</p>";
   if($("sug").innerHTML!==out)$("sug").innerHTML=out;
 }
-$("val").addEventListener("change",e=>{const c=picked("val");if(c.length>2)e.target.checked=false});
 $("sug").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;const ta=$("tracks");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+b.dataset.t;build();suggest()});
 $("cvfile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{$("cv").value=await f.text();suggest();build()}catch(x){}});
 $("f").addEventListener("input",()=>{build();suggest()});

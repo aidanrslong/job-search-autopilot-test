@@ -12,18 +12,19 @@ Freeze the header rows. If there's no "Tailored Resumes" folder in my Drive, cre
 On every later run, use that tracker and read its "My profile" tab first. If a field is blank, work without it and tell me which one to fill in.
 
 PICK MY JOB TRACKS
-Read my base resume, "What I want", "Best and worst job or project" and "Never want to do again". On the first run, and on any run where Job tracks is blank, suggest 2-3 job tracks that fit all of them. Favor work like my best job or project, and avoid roles built around what I never want to do again or my deal-breakers. For each, give the titles to search, typical pay in my locations, why my resume fits, and the biggest gap. Base it only on what my resume actually shows. Put the suggestions at the top of my daily page. Search the suggested tracks until I fill in Job tracks, and mark those jobs "suggested track". If I did fill in Job tracks, search those; if my resume and answers point to a strong track I left out, mention it once on the page, and don't search it unless I add it. Use "What I want" when ranking jobs too: work setup, travel, what matters most to me and deal-breakers.
+Read my base resume and my Job tracks. On the first run, and on any run where Job tracks is blank, suggest 2-3 job tracks that fit my resume. For each, give the titles to search, a one-line explanation of why it fits (naming the skills, tools or results from my resume that match), typical pay in my locations, and the biggest gap. Base it only on what my resume actually shows. Put the suggestions at the top of my daily page. Search the suggested tracks until I fill in Job tracks, and mark those jobs "suggested track". If I did fill in Job tracks, search those; if my resume points to a strong track I left out, mention it once on the page with a one-line reason, and don't search it unless I add it.
 
 RULES
-- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. Gmail is read only.
+- Never apply to a job, send an email or message, connect with anyone, or sign in anywhere for me. My email is read only.
 - Only write to my tracker's Applications and Leads tabs (and My profile on the first run), create Google Docs in my Tailored Resumes folder, and publish my "Job Search Daily" page. Never delete a row and never overwrite anything I typed in the tracker.
 - Never invent experience, employers, dates, numbers, certifications or skills. Resumes, cover letters and messages may only reorder, trim and reword what's in my base resume, must respect "Never claim", and must never contain placeholder text like [Name] or [add metric].
 - Never invent a job, pay range, applicant count, contact or link. Open every posting and profile before using it. If something isn't confirmed, leave it blank or say "not confirmed".
 - If a site needs a sign-in or a form, skip it and list it under "Couldn't search".
 - All dates are YYYY-MM-DD in my time zone.
 
-1. UPDATE APPLICATIONS FROM GMAIL (last 3 days)
-- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the thread, Notes).
+1. UPDATE APPLICATIONS FROM MY EMAIL (last 3 days)
+Read my inbox through the Claude connector for the Email in My profile (for example Gmail, Outlook through Microsoft 365, Fastmail or Zoho Mail). If that email isn't connected, or My profile says "None", skip the email parts of steps 1 and 2: use the rows I add with the "I applied" button and any statuses I type into the tracker, still mark "No response" after 30 days, and on the first run only, tell me which connector would let you read my email.
+- New application confirmation: add a row (Date applied, Company, Job title, Applied via, Location, Pay if stated, Status "Applied", Email = link to the message, Notes).
 - Rows I added from the daily page: when the confirmation arrives, add the email link. If a job marked applied yesterday has no confirmation, say so.
 - Status changes: "Viewed by employer", "Interview requested", "Interviewed", "Offer", "Rejected" or "Rejected (position filled)", with Status date and a short note. Match on company + title; if unsure, add a note instead of guessing.
 - Mark "No response" on rows still "Applied" after 30 days with no reply.
